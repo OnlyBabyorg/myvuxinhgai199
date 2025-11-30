@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VocabBox — TOEIC (Có phát âm)</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --accent: #38bdf8;
+        --correct: #4ade80;
+        --wrong: #f87171;
+        --muted: #94a3b8;
+        --text: #f1f5f9;
+        --glass: rgba(255, 255, 255, 0.05);
+        --border: rgba(255, 255, 255, 0.1);
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: "Segoe UI", Inter, Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+      }
+      body {
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 10px 0;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .panel {
+        flex: 1;
+        min-width: 300px;
+        background: var(--card);
+        border-radius: 12px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+      }
+      label {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: #0f172a;
+        color: white;
+        box-sizing: border-box;
+        margin-bottom: 10px;
+        font-family: inherit;
+      }
+      button {
+        background: var(--accent);
+        color: #0f172a;
+        font-weight: 600;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      button.ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      button.ghost:hover {
+        color: var(--text);
+        border-color: var(--text);
+      }
+      .btn-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .list {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 400px;
+        border-top: 1px solid var(--border);
+        margin-top: 10px;
+        padding-top: 10px;
+      }
+      .item {
+        background: var(--glass);
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .item-content {
+        flex: 1;
+        margin-right: 10px;
+      }
+      .key-text {
+        font-weight: bold;
+        color: var(--accent);
+        margin-bottom: 2px;
+      }
+      .val-text {
+        font-size: 0.9em;
+        color: #cbd5e1;
+      }
+
+      /* Quiz Styles */
+      .quiz-area {
+        background: #0f172a;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        min-height: 250px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border: 1px solid var(--border);
+        margin-top: 10px;
+        position: relative;
+      }
+      .flashcard {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        min-height: 50px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .answer-box {
+        font-size: 18px;
+        color: var(--accent);
+        min-height: 40px;
+        margin-bottom: 20px;
+        padding: 10px;
+        border-radius: 8px;
+        background: var(--glass);
+        transition: opacity 0.3s;
+      }
+      .progress {
+        font-size: 12px;
+        color: var(--muted);
+        position: absolute;
+        top: 10px;
+        right: 15px;
+      }
+      .speaker-btn {
+        background: transparent;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        cursor: pointer;
+        margin-left: 10px;
+        transition: all 0.2s;
+      }
+      .speaker-btn:hover {
+        background: var(--accent);
+        color: #0f172a;
+      }
+      .speaker-btn:active {
+        transform: scale(0.95);
+      }
+
+      /* Test Mode */
+      .test-options button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin-bottom: 8px;
+        padding: 12px;
+        background: var(--glass);
+        color: var(--text);
+        border: 1px solid var(--border);
+        font-size: 15px;
+      }
+      .test-options button:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header style="margin-bottom: 20px">
+        <h1>
+          VocabBox
+          <span
+            style="
+              font-size: 14px;
+              font-weight: normal;
+              background: var(--glass);
+              padding: 4px 8px;
+              border-radius: 4px;
+            "
+          >
+            🔊 Text-to-Speech
+          </span>
+        </h1>
+        <div style="font-size: 14px; color: var(--muted)">
+          Đã tích hợp phát âm tự động. Nhớ bật âm thanh thiết bị!
+        </div>
+      </header>
+
+      <div class="row">
+        <div class="panel">
+          <label>Công cụ dữ liệu</label>
+          <div class="btn-group">
+            <button class="ghost" onclick="resetToToeic()"></button>
+            <button class="ghost" onclick="importJsonPrompt()"></button>
+            <button class="ghost" onclick="clearAll()">🗑 Xóa hết</button>
+          </div>
+          <div style="margin-bottom: 10px">
+            <input
+              id="search"
+              placeholder="🔍 Tìm kiếm..."
+              oninput="renderList()"
+            />
+          </div>
+
+          <label>Danh sách từ (<span id="count">0</span>)</label>
+          <div class="list" id="list"></div>
+        </div>
+
+        <div class="panel">
+          <div
+            style="
+              border-bottom: 1px solid var(--border);
+              padding-bottom: 15px;
+              margin-bottom: 15px;
+            "
+          >
+            <label>Chế độ học</label>
+            <div class="btn-group">
+              <select id="learnMode" style="width: auto; margin-bottom: 0">
+                <option value="flashcard">Flashcard (Lật thẻ)</option>
+                <option value="test">Trắc nghiệm (4 đáp án)</option>
+              </select>
+              <button onclick="startSession()">Bắt đầu học</button>
+            </div>
+            <div
+              style="margin-top: 10px; font-size: 13px; color: var(--accent)"
+            >
+              <label
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  cursor: pointer;
+                "
+              >
+                <input
+                  type="checkbox"
+                  id="autoSpeak"
+                  checked
+                  style="width: auto; margin: 0 5px 0 0"
+                />
+                Tự động phát âm khi hiện đáp án
+              </label>
+            </div>
+          </div>
+
+          <div id="flashcardView" class="hidden">
+            <div class="quiz-area">
+              <div class="progress" id="fcProgress">0/0</div>
+
+              <div style="margin-bottom: 20px">
+                <div class="flashcard" id="fcFront" onclick="flipCard()">
+                  ...
+                </div>
+                <button
+                  class="speaker-btn"
+                  onclick="speakCurrentWord()"
+                  title="Nghe phát âm"
+                >
+                  🔊
+                </button>
+              </div>
+
+              <div class="answer-box" id="fcBack" style="opacity: 0">...</div>
+
+              <div
+                class="btn-group"
+                style="justify-content: center; margin-top: auto"
+              >
+                <button class="ghost" onclick="nextCard(false)">
+                  Chưa thuộc
+                </button>
+                <button onclick="nextCard(true)">Đã thuộc</button>
+              </div>
+              <div
+                style="font-size: 12px; color: var(--muted); margin-top: 10px"
+              >
+                (Phím Space: Lật | Mũi tên: Chuyển)
+              </div>
+            </div>
+          </div>
+
+          <div id="testView" class="hidden">
+            <div class="quiz-area" style="text-align: left; display: block">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  margin-bottom: 15px;
+                "
+              >
+                <span style="color: var(--accent); font-weight: bold"
+                  >Chọn nghĩa đúng:</span
+                >
+                <span id="testScore" style="color: var(--muted)">Điểm: 0</span>
+              </div>
+
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  margin-bottom: 20px;
+                "
+              >
+                <div
+                  class="flashcard"
+                  id="testQuestion"
+                  style="margin: 0; text-align: left"
+                >
+                  ...
+                </div>
+                <button
+                  class="speaker-btn"
+                  style="width: 30px; height: 30px; font-size: 16px"
+                  onclick="speakCurrentWord()"
+                >
+                  🔊
+                </button>
+              </div>
+
+              <div class="test-options" id="testOptions"></div>
+              <div
+                id="testResult"
+                style="min-height: 24px; font-weight: bold; margin-top: 15px"
+              ></div>
+              <button
+                id="btnNextTest"
+                class="hidden"
+                style="width: 100%; margin-top: 10px"
+                onclick="nextTestQuestion()"
+              >
+                Câu tiếp theo ➜
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const TOEIC_DATA = [
+        { key: "Available", val: "/ə'veıləbl/ (adj) : có sẵn, có mặt" },
+        { key: "Eligible", val: "/ɛlədzəbl/ (adj) : đủ điều kiện, tư cách" },
+        { key: "Reliable", val: "/rı'laıəbl/ (adj): đáng tin cậy" },
+        { key: "Representative", val: "/reprizentǝtiv/ (n): người đại diện" },
+        { key: "Assess", val: "/ǝ'ses/ (v): đánh giá, định ra" },
+        { key: "Establish", val: "/r'stæblı∫/ (v): thành lập, thiết lập" },
+        { key: "Approximately", val: "/ə'praksəmətli/ (adv) : xấp xỉ" },
+        { key: "Estimate", val: "/'ɛstəmət/ (v): ước tính, định giá" },
+        { key: "Implement", val: "/'ımpləmənt/ (v): thực thi, tiến hành" },
+        { key: "Competitive", val: "/kəm'petetiv/ (adj): cạnh tranh" },
+        { key: "Issue", val: "/'1fu/ (n) : ấn bản / vấn đề" },
+        { key: "Commitment", val: "/kə'mıtmənt/ (n): sự cam kết, tận tâm" },
+        { key: "Process", val: "/'prases/ (n) quy trình" },
+        { key: "Suspend", val: "/sə'spend/ (v): đình chỉ, treo, trì hoãn" },
+        { key: "Survey", val: "/'sərver/ (n): cuộc khảo sát" },
+        { key: "Drastically", val: "/'dræstıkli/ (adv): mạnh mẽ, mãnh liệt" },
+        { key: "Incentive", val: "/In'sentIv/ (n): trợ cấp, khuyến khích" },
+        { key: "Productivity", val: "/pradak'tīvǝtj/ (n): năng suất" },
+        { key: "Alternative", val: "/əltərnətiv/ (n): thay thế" },
+        { key: "Investigation", val: "/,vestǝ'gerſn/ (n): sự điều tra" },
+        { key: "Compensate", val: "/'kampən,sert/ (v): bồi thường" },
+        { key: "Attractive", val: "/ə'træktiv/ (adj): thu hút, hấp dẫn" },
+        { key: "Appliance", val: "/ə'plaıəns/ (n): thiết bị (nhà ở)" },
+        {
+          key: "Increasingly",
+          val: "/In'krisınli/ (adv) : tăng lên, nhiều hơn",
+        },
+        {
+          key: "Substantially",
+          val: "/səb'stænſəli/ (adv): đáng kể, quan trọng",
+        },
+        { key: "Precaution", val: "/prīko∫n/ (n) : sự phòng ngừa, thận trọng" },
+        { key: "Progressive", val: "/prǝ'gresiv/ (adj): phát triển, tiến bộ" },
+        { key: "Priority", val: "/prar'arǝtj/ (n): sự ưu tiên" },
+        { key: "Reservation", val: "/rezər'veın/ (n) : sự đặt chỗ" },
+        { key: "Applicant", val: "/'æplıkənt/ (n): ứng viên" },
+        {
+          key: "Release",
+          val: "/rr'lis/ (v), (n): Tung ra, phát hành, phóng thích",
+        },
+        { key: "Receipt", val: "/rr'sit/ (n) : Hóa đơn" },
+        {
+          key: "Inventory",
+          val: "/'Inventori/ (n) : hàng tồn kho, sự kiểm kê",
+        },
+        { key: "Itinerary", val: "/ar'tınǝreri/ (n): lịch trình" },
+        { key: "Access", val: "/'ækses/ (n) : lối vào, sự truy cập" },
+        { key: "Account", val: "/ə'kaʊnt/ (n): tài khoản" },
+        { key: "Expenditure", val: "/ık'spendǝtfər/ (n): chi phí" },
+        {
+          key: "Address",
+          val: "/'ædres/ (v): giải quyết, đưa ra bài phát biểu",
+        },
+        { key: "Finally", val: "/'faınəli/ (adv) : cuối cùng" },
+        { key: "Proposal", val: "/prə'poʊzl/ (n) : đề xuất" },
+        { key: "Accommodate", val: "/ə'ka:mədert/ (v): chứa, đáp ứng" },
+        { key: "Advance", val: "/əd'væns/ (n) sự tiến bộ" },
+        { key: "Sharply", val: "/'fa:rpli/ (adv) : rõ rệt sắc nét" },
+        { key: "Notify", val: "/'noʊtıfaı/ (v): Thông báo" },
+        { key: "Analysis", val: "/ə'næləsi:z/ (n): Sự phân tích" },
+        { key: "Announce", val: "(v) : Thông báo" },
+        {
+          key: "Belongings",
+          val: "/br'lo:nınz/ (n): đồ dùng (tài sản) cá nhân",
+        },
+        { key: "Benefit", val: "/'benefit/ (n): lợi ích, phúc lợi" },
+        { key: "Complete", val: "/kəm'plit/ (v): hoàn thành" },
+        { key: "Maintenance", val: "/'meintənəns/ (n): sự bảo trì, bảo dưỡng" },
+        { key: "Confirm", val: "/kən'f3:rm/ (v): xác nhận" },
+        { key: "Delivery", val: "/dı'lıvəri/ (n): sự vận chuyển" },
+        { key: "Postpone", val: "(v) : trì hoãn" },
+        { key: "Include", val: "/ın'klu:d/ (v) : bao gồm" },
+        { key: "Essential", val: "/r'senfl/ (adj) : cần thiết" },
+        { key: "Executive", val: "/ıg'zekjǝtıv/ (n): giám đốc điều hành" },
+        {
+          key: "Facility",
+          val: "/fə'sıləti/ (n) : phương tiện, cơ sở vật chất",
+        },
+        { key: "Assignment", val: "/ə'saınmənt/ (n): công việc, nhiệm vụ" },
+        { key: "Reimbursement", val: "/,ri:ım'b3:rsmənt/ (n) : sự bồi hoàn" },
+        { key: "Regulation", val: "/regju'lerſn/ (n): quy định, điều lệ" },
+        { key: "Decline", val: "/dı'klaın/ (v) suy giảm, từ chối" },
+        { key: "Forfeit", val: "/'fo:rfət/ (v) : từ bỏ, từ chối" },
+        { key: "Congestion", val: "/kən'dzest∫ən/ (n): tắc nghẽn" },
+        { key: "Prosper", val: "/'pra:sper/ (v) : làm cho thịnh vượng" },
+        { key: "Negotiate", val: "/nr'gooſiert/ (v) : đàm phán" },
+        { key: "Potential", val: "/pə'tenfl/ (n), (adj): tiềm năng" },
+        { key: "Decrease", val: "/dr'kri:s/ (v), (n) : giảm xuống" },
+        { key: "Conveniently", val: "/kən'vi:niəntli/ (adv): thuận tiện" },
+        { key: "Consume", val: "/kən'su:m/ (v) tiêu thụ, tiêu dùng" },
+        { key: "Expand", val: "/ık'spænd/ (v) mở rộng" },
+        { key: "Ingredient", val: "/ın'gri:diənt/ (n) thành phần" },
+        { key: "Duration", val: "/du'reın/ (n): giai đoạn" },
+        { key: "Customer", val: "/'kaʌstəmər/ (n): khách hàng" },
+        { key: "Invitation", val: "/Inviter∫n/ (n) : lời mời" },
+        { key: "Introduce", val: "/Intrǝ'dju:s/ (v): giới thiệu" },
+        { key: "Maintain", val: "/mein'tein/ (v): duy trì, bảo trì" },
+        { key: "Manufacturer", val: "/mænju'fæktərər/ (n) : nhà sản xuất" },
+        { key: "Nominal", val: "/'na:mınl/ (adj): nhỏ, tối thiểu" },
+        { key: "Procedure", val: "/prǝ'si:dzər/ (n) : Quy trình, thủ tục" },
+        { key: "Produce", val: "/prǝ'du:s/ (n): sản phẩm, nông sản" },
+        { key: "Profit", val: "/'pra:fit/ (n) : lợi nhuận" },
+        { key: "Promote", val: "/prǝ'moʊt/ (v) : Thúc đẩy, thăng chức" },
+        { key: "Raise", val: "/reiz/ (n), (v) : sự tăng lên, tăng lương" },
+        { key: "Guarantee", val: "/gærən'ti:/ (v) : cam kết, bảo hành" },
+        { key: "Assume", val: "/ə'su:m/ (v) : đảm đương, gánh vác / cho rằng" },
+        { key: "Lease", val: "/li:s/ (v), (n): thuê, hoặc cho thuê" },
+        { key: "Nominate", val: "/'na:minert/ (v) : đề cử" },
+        { key: "Effective", val: "/r'fektiv/ (adj) : hiệu quả" },
+        { key: "Immediate", val: "/'mi:diət/ (adj) : trực tiếp, ngay lập tức" },
+        { key: "Considerable", val: "/kən'sıdərəbl/ (adj): đáng kể, lớn lao" },
+        { key: "Prescribe", val: "/prr'skraib/ (v) : kê đơn" },
+        { key: "Major", val: "/'meıdzər/ (adj): chính, chủ yếu" },
+        { key: "Acknowledge", val: "/ək'na:lıd3/ (v) thừa nhận, báo đã nhận" },
+        { key: "Advent", val: "/'ædvent/ (n) : sự xuất hiện" },
+        { key: "Promptly", val: "/'pra:mptli/ (adv) : nhanh chóng, chính xác" },
+        { key: "Acceptable", val: "/ək'septəbl/ (adj): có thể chấp nhận được" },
+        { key: "Accommodation", val: "/ə,ka:mə'derſn/ (n) : nơi ở" },
+        { key: "Venue", val: "/'venju:/ (n) : địa điểm (sự kiện)" },
+        { key: "Warrant", val: "/'wa:rənt/ (v): bảo hành, cam kết" },
+        { key: "Purchase", val: "/'ps:rtfəs/ (v), (n) : mua sắm" },
+        { key: "Withdraw", val: "/wIe'dro:/ (v) : rút (tiền, lui)" },
+        { key: "Indicate", val: "/'ındıkeit/ (v): chỉ ra" },
+        { key: "Renovation", val: "/rene'verſn/ (n) : sự cải tạo, sửa chữa" },
+        { key: "Notice", val: "/'nortis/ (n): thông báo" },
+        { key: "Notification", val: "/noutıfı'ker n/ (n) : sự thông báo" },
+        { key: "Refund", val: "/'rifand/ (v), (n): hoàn trả tiền" },
+        { key: "Remit", val: "/rr'mit/ (v) : chuyển, gửi tiền" },
+        { key: "Renew", val: "/rr'nu/ (v): gia hạn, làm mới lại" },
+        { key: "Residential", val: "/reze'denfl/ (Adj) : (thuộc) dân cư" },
+        { key: "Opportunity", val: "/apər'tunǝti/ (n) : cơ hội" },
+        { key: "Resources", val: "/rr'sors/ (n): Nguồn, nguồn lực" },
+        { key: "Respond to", val: "/rr'spand/ (v) : phản hồi" },
+        { key: "Prospective", val: "/prǝ'spektiv/ (adj) : tiềm năng" },
+        {
+          key: "Patronage",
+          val: "/'pætrǝnıd3/ (n) : sự đỡ đầu, lui tới (khách quen)",
+        },
+        { key: "Terminate", val: "/'tərmə,next/ (v): chấm dứt, hủy bỏ" },
+        { key: "Implication", val: "/Implǝ'keın/ (n) : sự ngụ ý, hệ quả" },
+        { key: "Afford", val: "/ə'ford/ (v): đủ khả năng (tài chính)" },
+        { key: "Numerous", val: "/numərəs/ (adj) : nhiều" },
+        { key: "React to", val: "/ri'ækt/ (v) phản ứng lại" },
+        { key: "Application form", val: "(n): mẫu, đơn xin việc" },
+        { key: "Approve", val: "/ə'pruv/ (v): phê chuẩn" },
+        { key: "Feedback", val: "/'fidbæk/ (n) : phản hồi" },
+        { key: "Annual", val: "/'ænyuǝl/ (adj) : hàng năm" },
+        { key: "Agenda", val: "/ə'dzɛndə / (n): Chương trình nghị sự" },
+        { key: "Frequent", val: "/'frikwənt/ (adj): thường xuyên" },
+        { key: "Eager", val: "/'igər/ (adj) : háo hức, hăm hở" },
+        {
+          key: "Periodical",
+          val: "/pıri'adıkl/ (n): tạp chí xuất bản định kỳ",
+        },
+        { key: "Effect", val: "/1'fekt/ (n): hiệu lực, hiệu ứng" },
+        { key: "Fault", val: "/folt/ (n): lỗi, trách nhiệm" },
+        { key: "Efficient", val: "/1'f1fnt/ (adj): Hiệu quả" },
+        { key: "Remainder", val: "/rı'meındər/ (n): phần còn lại" },
+        { key: "Candidate", val: "/'kændə,dert/ (n) : ứng viên" },
+        { key: "Cautiously", val: "/'kofəsli/ (adv): thận trọng" },
+        { key: "Conference", val: "/kanfrəns/ (n) : hội nghị" },
+        { key: "Permit", val: "/pər'mıt/ (v) cho phép, (n) giấy phép" },
+        { key: "Boost", val: "/bust/ (v): Thúc đẩy, tăng cường" },
+        { key: "Accept", val: "/ək'sept/ (v) : chấp nhận" },
+        { key: "Confirmation", val: "/kanfər'meın/ (n) : sự xác nhận" },
+        { key: "Appointment", val: "/ə'pointment/ (n) : Cuộc hẹn" },
+        { key: "Attract", val: "/ə'trækt/ (v): Thu hút" },
+        { key: "Aboard", val: "/ə'bɔ:rd/ (adv): Trên tàu, thuyền, máy bay" },
+        { key: "Acquisition", val: "/ækwI'zın/ (n): Việc mua lại, thôn tính" },
+        { key: "Accessible", val: "/ək'sesəbl/ (adj): Có thể tiếp cận" },
+        { key: "Variety", val: "/və'rarəti/ (n): Sự đa dạng" },
+        { key: "Quality control", val: "(N) : Kiểm tra chất lượng" },
+        { key: "Construction", val: "/kən'stroksn/ (n) : Sự xây dựng" },
+        { key: "Obvious", val: "/'a:bvies/ (adj): Rõ ràng, hiển nhiên" },
+        { key: "Fine", val: "/fain/ (n): Tiền phạt / (adj) Tốt" },
+        { key: "Asset", val: "/'æset/ (n): Tài sản" },
+        { key: "Conduct", val: "/kən'dakt/ (v) : Thực hiện, tiến hành" },
+        { key: "Baggage", val: "/'bægīdz/ (n): Hành lý" },
+        { key: "Immediately", val: "/r'mi:diətli/ (adv) : Ngay lập tức" },
+        {
+          key: "Observance",
+          val: "/əbzə:rvəns/ (n) : Sự tuân theo, lễ kỷ niệm",
+        },
+        { key: "Obsolete", val: "/a:bsə'li:t/ (adj) : Cổ xưa, lỗi thời" },
+        { key: "Occupation", val: "/a:kju'per n/ (n): Nghề nghiệp" },
+        { key: "Effort", val: "/'efǝrt/ (n) : Nỗ lực" },
+        { key: "Except", val: "/ık'sept/ (prep): Ngoại trừ" },
+        { key: "Across", val: "/ə'kra:s/ (prep): Qua, Ngang qua" },
+        {
+          key: "Occupant",
+          val: "/'a:kəpənt/ (n) : Người sở hữu, người thuê (nhà)",
+        },
+        { key: "Accountant", val: "/ə'kaʊntənt/ (n): Kế toán viên" },
+        { key: "Board meeting", val: "(n) : Cuộc họp ban giám đốc" },
+        { key: "Development", val: "/dī'veləpmənt/ (n) : Sự phát triển" },
+        { key: "Occupy", val: "/'a:kjupar/ (v) : Chiếm đóng, giữ chỗ" },
+
+        { key: "Appointment", val: "/ə'pointment/ (n) : Cuộc hẹn" },
+        { key: "Attract", val: "/ə'trækt/ (v): Thu hút" },
+        { key: "Aboard", val: "/ə'bɔ:rd/ (adv): Trên tàu, thuyền, máy bay" },
+        { key: "Acquisition", val: "/ækwI'zın/ (n): Việc mua lại, thôn tính" },
+        { key: "Accessible", val: "/ək'sesəbl/ (adj): Có thể tiếp cận" },
+        { key: "Variety", val: "/və'rarəti/ (n): Đa dạng" },
+        {
+          key: "Quality control",
+          val: "/'kwa:ləti//kən'troʊl/ (N) : Kiểm tra chất lượng",
+        },
+        { key: "Construction", val: "/kən'stroksn/ (n) : Sự xây dựng" },
+        { key: "Obvious", val: "/'a:bvies/ (adj): Rõ ràng, hiển nhiên" },
+        { key: "Fine", val: "/fain/ (n): Tiền phạt" },
+        { key: "Asset", val: "/'æset/ (n): Tài sản" },
+        { key: "Conduct", val: "/kən'dakt/ (v) : Thực hiện, tiến hành" },
+        { key: "Baggage", val: "/'bægīdz/ (n): Hành lý" },
+        { key: "Immediately", val: "/r'mi:diətli/ (adv) : Ngay lập tức" },
+        {
+          key: "Observance",
+          val: "/əbzə:rvəns/ (n) : Sự tuân theo, sự thi hành",
+        },
+        { key: "Obsolete", val: "/a:bsə'li:t/ (adj) : Cổ xưa, lỗi thời" },
+        { key: "Occupation", val: "/a:kju'per n/ (n): Nghề nghiệp" },
+        { key: "Effort", val: "/'efǝrt/ (n) : Nỗ lực" },
+        { key: "Except", val: "/ık'sept/ (prep): Ngoại trừ" },
+        { key: "Across", val: "/ə'kra:s/ (prep): Qua, Ngang qua" },
+        { key: "Occupant", val: "/'a:kəpənt/ (n) : Người sở hữu, chiếm giữ" },
+        { key: "Accountant", val: "/ə'kaʊntənt/ (n): Kế toán viên" },
+        {
+          key: "Board meeting",
+          val: "/bo:rd//'mi:tın/ (n) : Hội nghị ban giám đốc",
+        },
+        { key: "Development", val: "/dī'veləpmənt/ (n) : Sự phát triển" },
+        { key: "Occupy", val: "/'a:kjupar/ (v) : Chiếm đóng, giữ chỗ" },
+        { key: "Accompany", val: "/ə'kʌmpəni/ (v): Kèm theo" },
+        { key: "Accrue", val: "/ə'kru:/ (v) : Tích lũy, dồn lại" },
+        { key: "Additional", val: "/ə'dışənl/ (adj): thêm" },
+        { key: "Advice", val: "/əd'vais/ (n) : Lời khuyên" },
+        { key: "Advise", val: "/əd'vaiz/ (v): Khuyên" },
+        { key: "Affect", val: "/ə'fekt/ (v): Ảnh hưởng, tác động" },
+        {
+          key: "Agreement",
+          val: "/ə'gri:mənt/ (n) : Sự thỏa thuận, sự đồng ý",
+        },
+        { key: "Amusement", val: "/ə'mju:zmənt/ (n) : Sự vui chơi, giải trí" },
+        { key: "Apply", val: "/ə'plaı/ (v) : Xin, thỉnh cầu, Áp dụng" },
+        { key: "Appraisal", val: "/ə'preızl/ (n): Sự đánh giá, định giá" },
+        { key: "Appreciate", val: "/ə'pri:fiert/ (v): Đánh giá cao, cảm kích" },
+        { key: "Bankrupt", val: "/'bænkropt/ (n): Sự phá sản, Sự vỡ nợ" },
+        { key: "Banquet", val: "/'bænkwit/ (n): Bữa tiệc lớn" },
+        { key: "Book", val: "/bok/ (v): Đặt chỗ" },
+        {
+          key: "Capacity",
+          val: "/kə'pæsəti/ (n): Năng suất, sức chứa, dung tích",
+        },
+        {
+          key: "Certificate",
+          val: "/sər'tıfıkət/ (n): Giấy chứng nhận, bằng cấp",
+        },
+        { key: "Cognizant", val: "/'ka:gnızənt/ (adj): Hiểu biết, Biết" },
+        { key: "Concentrate", val: "/'ka:nsntrert/ (v): Tập trung" },
+        { key: "Concerning", val: "/kən's3:rnın/ (prep) : Về, liên quan đến" },
+        { key: "Communication", val: "/kə,mju:nı'keın/ (n): Sự giao tiếp" },
+        { key: "Reimburse", val: "/ri:zm'b3:rs/ (v): Trả lại, bồi hoàn" },
+        { key: "Community", val: "/kə'myunǝti/ (n): cộng đồng" },
+        { key: "Figure", val: "/'fıgyər/ (n) : doanh số, con số, nhân vật" },
+        { key: "Confidence", val: "/'kanfədəns/ (n): sự tự tin, lòng tin" },
+        { key: "Dividends", val: "/'dıvə,dend/ (n) : cổ tức" },
+        { key: "Equally", val: "/'ikwəli/ (adv) : tương đương, công bằng" },
+        { key: "Equipment", val: "/1'kwipment/ (n): thiết bị" },
+        { key: "Exhibition", val: "/eksr'bı∫n/ (n): triển lãm, hội chợ" },
+        {
+          key: "Facilitate",
+          val: "/fə'sılıtext/ (v) : tạo điều kiện thuận lợi",
+        },
+        { key: "Consider", val: "/kən'sıdər/ (v): xem xét, cân nhắc" },
+        { key: "Faculty", val: "/'fæklti/ (n): khoa, ngành" },
+        { key: "Prescription", val: "/pri'skripsn/ (n) sự kê đơn" },
+        { key: "Fringe benefit", val: "(n) : phúc lợi phụ" },
+        { key: "Factor", val: "/'fæktər/ (n) : nhân tố" },
+        { key: "Lower", val: "/'loʊər/ (v) : cắt giảm, hạ thấp" },
+        { key: "Fill out", val: "(v): điền vào, hoàn thành" },
+        { key: "Minimum", val: "/'mınıməm/ (n): tối thiểu" },
+        { key: "Monopoly", val: "/mə'na:pəli/ (n): độc quyền" },
+        { key: "Participate", val: "/pa:r'tısıpert/ (v): tham gia" },
+        { key: "Payable", val: "/'perəbl/ (adj) : có thể trả, phải trả" },
+        { key: "Pay increase", val: "(n) sự tăng lương" },
+        { key: "Present", val: "/pri'zent/ (v) : giới thiệu, trình bày" },
+        {
+          key: "Inauguration",
+          val: "/1,no:gjǝ'reın/ (n): sự (lễ) tấn phong, bổ nhiệm",
+        },
+        { key: "Vacancy", val: "/'verkənsi/(n): vị trí còn trống" },
+        { key: "Renovate", val: "/'renǝvert/ (v): cải tạo" },
+        { key: "Vacation", val: "(n): kỳ nghỉ" },
+        { key: "Attire", val: "/ə'taıər/ (n): trang phục" },
+        { key: "Go over", val: "(v): xem xét, kiểm tra" },
+        { key: "Neutrality", val: "/nu:'trælǝti/ (n): tính trung lập" },
+        { key: "Balance", val: "/'bæləns/ (n) : sự cân bằng, số dư" },
+        { key: "Complex", val: "(n) khu phức hợp / (adj) phức tạp" },
+        { key: "Invoice", val: "/'Invɔɪs/ (n) : hóa đơn" },
+        { key: "Compile", val: "/kəm'paıl/ (v): biên soạn" },
+        { key: "Complain", val: "/kəm'pleın/ (v): phàn nàn" },
+        { key: "Recover", val: "/rr'kʌvər/ (v) : hồi phục, khôi phục" },
+        { key: "Vulnerable", val: "/'valnərəbl/ (adj): dễ bị tổn thương" },
+        { key: "Urgent", val: "/'ərdzənt/ (adj) : khẩn cấp, cấp thiết" },
+        { key: "Unemployment", val: "/ʌnım'ploımənt/ (n): thất nghiệp" },
+        { key: "Temporarily", val: "/tempə'rerǝli/ (adv): tạm thời" },
+        { key: "Temporary", val: "/'tempereri/ (adj): tạm thời" },
+        { key: "Negotiation", val: "/ne,goʊʃi'eɪʃn/ (n) : sự đàm phán" },
+        {
+          key: "Promotion",
+          val: "/prǝ'moʊ∫n/ (n) : sự thăng chức, khuyến mãi",
+        },
+        { key: "Inspection", val: "/In'spek∫n/ (n): sự thanh tra" },
+        { key: "Discount ticket", val: "(n) : vé giảm giá" },
+        { key: "Responsibility", val: "/rı,spansə'bılǝtj/ (n): trách nhiệm" },
+        { key: "Prior to", val: "/'praıǝr tu:/ (prep): trước" },
+        { key: "Various", val: "/'væriǝs/ (adj): Đa dạng" },
+        { key: "Stair", val: "/ster/ (n): Cầu thang" },
+        { key: "Exceed", val: "/ık'si:d/ (v) : Vượt quá" },
+        { key: "Brochure", val: "/broʊ'ʃʊr/ (n): Cuốn sách nhỏ, tờ rơi" },
+        { key: "Tenant", val: "/'tenənt/ (n): Người thuê" },
+        { key: "Wane", val: "/wein/ (v): suy yếu" },
+        { key: "Lucrative", val: "/'lu:krətıv/ (adj) : có lợi, sinh lợi" },
+        { key: "Expensive", val: "/ık'spensIv/ (Adj) : đắt" },
+        { key: "Accumulate", val: "/ə'kju:mjǝlert/ (v): Tích lũy" },
+        { key: "Wait for", val: "/wert fo:r/ (v) : đợi" },
+        { key: "Warehouse", val: "/'werhaos/ (N): nhà kho" },
+        { key: "Volunteer", val: "/va:lən'tır/ (N): người tình nguyện" },
+        { key: "Tentative", val: "/'tentǝtıv/ (adj): Tạm thời" },
+        { key: "Terminal", val: "/'t3:rmınl/ (n) : ga cuối, nhà đón khách" },
+        { key: "Install", val: "/ın'sto:l/ (v) : Cài đặt, lắp đặt" },
+        { key: "Shareholder", val: "/'ʃerhoʊldər/ (n) : Cổ đông" },
+        { key: "Transmit", val: "/træns'mit/ (v): Truyền, phát" },
+        { key: "Transportation", val: "/trænspɔ:r'tern/ (n) sự vận chuyển" },
+        { key: "Unanimous", val: "/ju'nænıməs/ (adj): Nhất trí, đồng lòng" },
+        { key: "Resume", val: "/rr'zu:m/ (v) : Tiếp tục" },
+        { key: "Extend", val: "/ık'stend/ (v): Mở rộng, gia hạn" },
+        { key: "Retirement", val: "/rı'taıərmənt/ (N) : Sự nghỉ hưu" },
+        { key: "Stack", val: "/stæk/ (v): Chất đống" },
+        { key: "Return", val: "/r1't3:rn/ (n): Lợi nhuận / sự trở lại" },
+        { key: "Reveal", val: "/rr'vi:l/ (v): Tiết lộ" },
+        { key: "Revenue", val: "/'revǝnu:/ (N): doanh thu" },
+        { key: "Review", val: "/rr'vju:/ (V): Xem xét, đánh giá" },
+        { key: "Revise", val: "/rr'vaız/ (v) : Chỉnh sửa" },
+        { key: "Reserved", val: "/rr'z3:rvd/ (adj): Dành riêng, kín đáo" },
+        { key: "Reservoir", val: "/'rezərvwa:r/ (n) : Hồ chứa" },
+        {
+          key: "Overtime",
+          val: "/'oʊvərtaım/ (adv), (adj): Quá giờ, ngoài giờ",
+        },
+        {
+          key: "Overwhelmingly",
+          val: "/oʊvər'welmıŋli/ (Adv): Tràn ngập, áp đảo",
+        },
+        { key: "Insist", val: "/In'sIst/ (v): Khăng khăng" },
+        { key: "Impose", val: "/Im'pooz/ (v): Đánh thuế, áp đặt" },
+        { key: "Inspect", val: "/In'spekt/ (v) : Điều tra, kiểm tra" },
+        { key: "Reference", val: "/'refrəns/ (N): sự tham khảo" },
+        { key: "Installment", val: "/In'sto:lmənt/ (n) : sự trả góp" },
+        { key: "Experiment", val: "/ık'speriment/ (n): Thí nghiệm" },
+        { key: "Extensive", val: "/ık'stensIv/ (adj): Rộng rãi, bao quát" },
+        { key: "Extinction", val: "/ık'stınkʃn/ (n) : Sự tuyệt chủng" },
+        { key: "Accomplish", val: "/ə'ka:mplıf/ (v): Hoàn thành, đạt tới" },
+        {
+          key: "Account for",
+          val: "/ə'kaʊnt fɔːr/ (V): chiếm (tỷ lệ), giải thích",
+        },
+        { key: "Account number", val: "(N) : Số tài khoản" },
+        { key: "Manufacture", val: "/,mænju'fæktfər/ (v) : Sản xuất" },
+        { key: "Attribute", val: "/ə'tribju:t/ (V): Quy cho, cho là" },
+        { key: "Imperative", val: "/ım'perǝtıv/ (Adj) : Cấp bách, bắt buộc" },
+        { key: "Attached", val: "/ə'tætſt/ (Adj): Đính kèm" },
+        { key: "Attempt", val: "/ə'tempt/ (V): Nỗ lực, cố gắng" },
+        { key: "Attend", val: "/ə'tend/ (v) : Tham dự" },
+        { key: "Relative", val: "/'relativ/ (N) : người thân" },
+        {
+          key: "Repeatedly",
+          val: "/rr'pi:tıdli/ (Adv): Lặp đi lặp lại nhiều lần",
+        },
+        { key: "Accounting", val: "/ə'kaʊntın/ (N): Kế toán" },
+        { key: "Absenteeism", val: "/æbsən'ti:ızəm/ (n) : Sự hay vắng mặt" },
+        { key: "Absolute", val: "/'æbsəlu:t/ (Adj) : Hoàn toàn, Tuyệt đối" },
+        { key: "Obligation", val: "/a:blr'gerſn/ (n) : sự bắt buộc, nghĩa vụ" },
+        {
+          key: "Incredible",
+          val: "/ın'kredǝbl/ (Adj): Lạ thường, Không thể tin được",
+        },
+        { key: "Incur", val: "/In'k3:r/ (v): Xảy ra, gánh chịu" },
+        { key: "Offend", val: "/ə'fend/ (v): Làm khó chịu, bực mình" },
+        { key: "Broaden", val: "/'bro:dn/ (V) : Mở rộng" },
+        { key: "Budget", val: "/'badzīt/ (N): Ngân sách" },
+        { key: "Management", val: "/'mænıdzmənt/ (N): Ban quản lý" },
+        { key: "Aptitude", val: "/'æptītu:d/ (n): Năng lực, năng khiếu" },
+        {
+          key: "Arbitration",
+          val: "/ˌɑːrbrɪ'treɪʃn/ (N): Trọng tài, Sự phân xử",
+        },
+        { key: "Mandatory", val: "/'mændətɔ:ri/ (Adj): Bắt buộc" },
+        { key: "Innovative", val: "/'ınǝvertIV/ (Adj) : Sáng tạo" },
+        { key: "Automatically", val: "/ˌɔːtə'mætıkli/ (Adv) : Tự động" },
+        { key: "Outbreak", val: "/'autbreik/ (N) Sự bùng nổ" },
+        { key: "Out of town", val: "(Phrase): Đi vắng, ngoài thị trấn" },
+        { key: "Insecure", val: "/ınsı'kjor/ (adj): Không an toàn, bất an" },
+        { key: "Phase", val: "/ferz/ (N) Giai đoạn" },
+        { key: "Recall", val: "/rīko:l/ (n) : sự thu hồi, triệu tập" },
+        { key: "Reception", val: "/rr'sep n/ (N) Sự đón tiếp, quầy tiếp tân" },
+        { key: "Insufficient", val: "/Insǝ'fIsnt/ (Adj) : Không đủ, thiếu" },
+        { key: "Insulation", val: "/ınsǝ'lerſn/ (N): Sự cách nhiệt/cách âm" },
+        { key: "Photography", val: "/fǝ'ta:grəfi/ (N): Nhiếp ảnh" },
+        { key: "Due", val: "/du:/ (Adj): Đến hạn, đến kỳ" },
+        { key: "Activity", val: "/æk'tıvəti/ (n): Hoạt động" },
+        { key: "Dress code", val: "(N): Quy định trang phục" },
+        { key: "Duplicate", val: "/'du:plikert/ (N): Bản sao / (v) Sao chép" },
+        { key: "Duty", val: "/'du:ti/ (n): Trách nhiệm, nhiệm vụ" },
+        {
+          key: "Extraordinary",
+          val: "/ık'strɔ:rdəneri/ (Adj ) : Lạ, Bất thường",
+        },
+        { key: "Extract", val: "/'ekstrækt/ (V): Trích, Chiết xuất" },
+        { key: "Favorite", val: "/'fervərıt/ (Adj): Ưa thích" },
+        { key: "Draw", val: "/dro:/ (v): Vẽ, thu hút, lôi kéo" },
+        {
+          key: "Authority",
+          val: "/ə'θα:rəti / (n) : Chuyên gia, nhà chức trách",
+        },
+        { key: "Authorized", val: "/'ɔːθəraɪzd/ (Adj): Được ủy quyền" },
+        { key: "Adequate", val: "/'ædıkwət/ (Adj): Đủ, thỏa đáng" },
+        { key: "Drawback", val: "/'dro:bæk/ (n): Nhược điểm, hạn chế" },
+        { key: "Intervene", val: "/Inter'vi:n/ (v): Can thiệp" },
+        { key: "Abandon", val: "/ə'bændən/ (V) : Từ bỏ, bỏ rơi" },
+        { key: "Adopt", val: "/ə'da:pt/ (v): Thông qua, nhận nuôi" },
+        { key: "Disassemble", val: "/disə'sembl/ (v): Tháo rời" },
+        { key: "Feature", val: "/'fi:tfər/ (v): Có tính năng, làm nổi bật" },
+        { key: "Dispose of", val: "/dr'spoʊz əv/ (v): Vứt bỏ, giải quyết" },
+        { key: "Following", val: "/'fa:loʊɪŋ/ (prep): Sau, tiếp theo" },
+        { key: "Direction", val: "/dr'rekʃn/ (N) : Chiều, phương hướng" },
+        { key: "Itemize", val: "/'artəmaız/ (v): Liệt kê từng khoản" },
+        { key: "Delay", val: "/dr'ler/ (v): trì hoãn" },
+        { key: "Convey", val: "/kən'ver/ (v): Truyền đạt, vận chuyển" },
+        { key: "Discard", val: "/dıs'ka:rd/ (v): Loại bỏ, vứt bỏ" },
+        { key: "Delegate", val: "/'delıgət/ (n) Đại biểu / (v) Ủy quyền" },
+        { key: "Call for", val: "(v): Yêu cầu, cần" },
+        { key: "Delete", val: "/dr'li:t/ (v) Xóa" },
+        { key: "Demand", val: "/dı'mænd/ (n), (v): Nhu cầu, yêu cầu" },
+        { key: "Cook", val: "/kok/ (n): Người nấu ăn, đầu bếp" },
+        { key: "Coworker", val: "/'koʊwɜːrkər/ (n) : Đồng nghiệp" },
+        { key: "Dedication", val: "/dedr'kerſn/ (n): Sự cống hiến" },
+        { key: "Adjourn", val: "/ə'd33:rn/ (v): Hoãn lại (cuộc họp)" },
+        { key: "Calculator", val: "/'kælkjulertər/ (n): Máy tính" },
+        { key: "Adjust", val: "/ə'dzʌst/ (v): Điều chỉnh" },
+        { key: "Fasten", val: "/'fæsn/ (v) : Buộc chặt, thắt (dây an toàn)" },
+        { key: "Midterm", val: "/mıd't3:rm/ (n): Giữa kỳ" },
+        {
+          key: "Mileage",
+          val: "/'maılıd3/ (n): Tổng số dặm đã đi, mức tiêu thụ nhiên liệu",
+        },
+        {
+          key: "Administration",
+          val: "/əd,mını'streın/ (n): sự quản lý, chính quyền",
+        },
+        { key: "Sample", val: "/'sæmpl/ (n) Mẫu vật / (v) Dùng thử" },
+        { key: "Annoy", val: "/ə'noı/ (v): Làm phiền, làm khó chịu" },
+        { key: "Default", val: "/dr'fo:lt/ (n): Sự vỡ nợ, mặc định" },
+        { key: "Deteriorate", val: "/dı'tıriǝrest/ (v): Làm hỏng, xấu đi" },
+        { key: "Keyboard", val: "/'ki:bo:rd/ (n): Bàn phím" },
+        { key: "Antarctic", val: "/æn'ta:rktık/ (adj): Thuộc nam cực" },
+        { key: "Kneel", val: "/ni:l/ (v): Quỳ" },
+        { key: "Antecedent", val: "/æntr'si:dnt/ (N): tiền sử, lai lịch" },
+        { key: "Label", val: "/'lerbl/ (n): Nhãn" },
+        { key: "Devastating", val: "/'devestertın/ (Adj) : Tàn phá, phá hủy" },
+        { key: "Acquaintance", val: "/ə'kweintəns/ (n): Người quen" },
+        { key: "Acquire", val: "/ə'kwaiǝr/ (v) : Đạt được, giành được" },
+        { key: "Handling charge", val: "(N): Phí xếp dỡ/xử lý" },
+        { key: "Harbor", val: "/'ha:rbər/ (n) : Bến cảng" },
+        { key: "Dictate", val: "/'dıktert/ (V) ra lệnh, đọc cho viết" },
+        { key: "Dinner", val: "/'dınər/ (N) : bữa tối" },
+        { key: "Diploma", val: "/dr'ploome/ (n) : Chứng chỉ, bằng cấp" },
+        { key: "Laundry", val: "/'lo:ndri/ (n): Hiệu giặt, việc giặt ủi" },
+        { key: "Lawn mower", val: "/'lɔːnmoʊər/ (n): Máy cắt cỏ" },
+        { key: "Unlimited", val: "/ʌn'lImItId/ (adj): Không giới hạn" },
+        { key: "Unload", val: "/ʌn'lood/ (V): dỡ hàng" },
+        { key: "Disturb", val: "/dr'st3:rb/ (V) Làm phiền, quấy rầy" },
+        {
+          key: "Diversification",
+          val: "/daı,v3:rsıfı'keiſn/ (n): Sự đa dạng hóa",
+        },
+        {
+          key: "Document",
+          val: "/'da:kjumənt/ (v): dẫn chứng, ghi chép (tài liệu)",
+        },
+        { key: "Hardly", val: "/'ha:rdli/ (Adv) : Hầu như không" },
+        { key: "Vendor", val: "/'vender/ (N) : Người bán hàng, nhà cung cấp" },
+        { key: "Disaster", val: "/dr'zæstər/ (N): Thảm họa" },
+        { key: "Differently", val: "/'dıfrəntli/ (Adv): Khác biệt" },
+        { key: "Discount", val: "/'dıskaʊnt/ (N): Khoản giảm giá" },
+        { key: "Discourage", val: "/dıs'k3:r1d3/ (V): Làm nản lòng, ngăn cản" },
+        { key: "Ventilation", val: "/ventr'lerſn/ (N): Sự thông gió" },
+        { key: "Dose", val: "/doʊs/ (N) : Liều lượng" },
+        { key: "Double", val: "/'dabl/ (v) Gấp đôi" },
+        { key: "Double-check", val: "(v): Kiểm tra kỹ lại" },
+        { key: "Punctual", val: "/'pʌŋktfuǝl/ (Adj) Đúng giờ" },
+        {
+          key: "Demonstrate",
+          val: "/'demənstrert/ (V): Chứng minh, giải thích",
+        },
+        { key: "Depletion", val: "/dr'pli:fn/ (n) : Sự cạn kiệt" },
+        { key: "Deposit", val: "/drpa:zıt/ (n) Tiền gửi / (v) Gửi tiền" },
+        { key: "Purpose", val: "/'ps:rpəs/ (n): Mục đích" },
+        { key: "Put on", val: "(V): Mặc vào" },
+        { key: "Reach", val: "/ri:tJ/ (v) : với tới, đạt tới" },
+        {
+          key: "Qualification",
+          val: "/kwa:lıfı'kerſn/ (n): Trình độ chuyên môn",
+        },
+        { key: "Majority", val: "/mə'dza:rəti/ (n): Đa số" },
+        { key: "Quota", val: "/'kwortǝ/ (N) : Chỉ tiêu, hạn ngạch" },
+        { key: "Rack", val: "/ræk/ (N): Giá treo, kệ" },
+        { key: "Digest", val: "/dī'dzest/ (V): Tiêu hóa" },
+        {
+          key: "Dignitary",
+          val: "/'dıgniteri/ (n) : Quan chức, người quyền cao",
+        },
+        { key: "Railing", val: "/reılın/ (N): Lan can" },
+        { key: "Distribute", val: "/'dıstrıbju:t/ (V) : Phân phối" },
+        { key: "Distribution", val: "/dıstrı'bju:∫n/ (n) Sự phân phối" },
+        { key: "Domestic", val: "/də'mestik/ (Adj): Nội địa" },
+        { key: "Electronics", val: "/1,lek'tra:nıks/ (N): Hàng điện tử" },
+        { key: "Element", val: "/'elımənt/ (n) : yếu tố" },
+        {
+          key: "Demoralize",
+          val: "/dı'mɔ:rəlaız/ (v): Làm nản lòng, mất tinh thần",
+        },
+        { key: "Offer", val: "/'a:fər/ (V): Đề nghị, cung cấp" },
+        { key: "Eliminate", val: "/1'lımınert/ (v): Loại bỏ" },
+        { key: "Crawl", val: "/kro:l/ (v): bò" },
+        { key: "Departure gate", val: "(n): cửa khởi hành" },
+        { key: "Create", val: "/kri'est/ (v): Tạo ra" },
+        { key: "Depart", val: "/dr'pa:rt/ (V): Khởi hành" },
+        { key: "Credit", val: "/'kredit/ (n): Tín dụng" },
+        { key: "Eloquent", val: "/'eləkwənt/ (adj) hùng biện" },
+        {
+          key: "Regardless of",
+          val: "/rr'ga:rdləs/ (Prep): Bất chấp, không quan tâm",
+        },
+        { key: "Recruit", val: "/rr'kru:t/ (v) : Tuyển dụng" },
+        { key: "Cooperation", val: "/koʊ,ɑːpə'reɪʃn/ (n) : sự hợp tác" },
+        { key: "Participation", val: "/pa:rtısı'pern/ (N): Sự tham gia" },
+        { key: "Presentation", val: "/pri:zen'tern/ (n): bài thuyết trình" },
+        { key: "Recommend", val: "/rekə'mend/ (v): Gợi ý, đề xuất" },
+        { key: "Recycle", val: "/ri:'saıkl/ (v) : Tái chế" },
+        { key: "Convertible", val: "/kən'v3:rtəbl/ (Adj): Có thể chuyển đổi" },
+        { key: "Cooperate", val: "/koʊ'ɑːpəreɪt/ (v): Hợp tác" },
+        { key: "Cordially", val: "/'kɔ:rdzəli/ (Adv): Thân ái, chân thành" },
+        { key: "Continental breakfast", val: "(n) : Bữa sáng kiểu Âu (nhẹ)" },
+        { key: "Continually", val: "/kən'tInjuəli/ (Adv) : Liên tục" },
+        { key: "Act", val: "/ækt/ (v) : Hành động" },
+        { key: "Version", val: "/'vɜːrʒn/ (n): Phiên bản" },
+        { key: "Unfamiliar", val: "/ʌnfə'mIliər/ (Adj) : Không quen thuộc" },
+        { key: "Adhere to", val: "/əd'hIr/ (V) : Tuân thủ, bám vào" },
+        { key: "Contend", val: "/kən'tend/ (v) : Tranh luận, cho rằng" },
+        { key: "Contract", val: "/'kɑːntrækt/ (N) : Hợp đồng" },
+        { key: "Contribute", val: "/kən'trIbjuːt/ (v) : Đóng góp" },
+        { key: "Refuse", val: "/rI'fjuːz/ (v) : Từ chối" },
+        { key: "Enable", val: "/I'neIbl/ (v) : Cho phép, làm cho có thể" },
+        { key: "Enclose", val: "/In'kloυz/ (v) : Đính kèm, bao quanh" },
+        { key: "Contribution", val: "/ˌkɑːntrI'bjuːʃn/ (n) : Sự đóng góp" },
+        { key: "Hand in", val: "(V) Nộp, đệ trình" },
+        { key: "Hand out", val: "(v) Phân phát" },
+        { key: "Contributor", val: "/kən'trIbjətər/ (N) : người đóng góp" },
+        { key: "Encounter", val: "/In'kaυntər/ (V) Gặp phải" },
+        { key: "Enforce", val: "/In'fɔːrs/ (v) : Thi hành (luật), bắt buộc" },
+        { key: "Consensus", val: "/kən'sensəs/ (N) Sự đồng thuận" },
+        { key: "Impressive", val: "/Im'presIv/ (Adj) Ấn tượng" },
+        { key: "Improve", val: "/Im'pruːv/ (V) Cải thiện" },
+        { key: "Consent", val: "/kən'sent/ (n) Sự đồng ý" },
+        { key: "Conserve", val: "/kən'sɜːrv/ (V) : Bảo tồn" },
+        { key: "Engrave", val: "/In'greɪv/ (v) : Khắc, chạm trổ" },
+        { key: "Expansion", val: "/Ik'spænʃn/ (N) : Sự mở rộng" },
+        { key: "Regarding", val: "/rI'gɑːrdɪŋ/ (Prep) : Về, liên quan đến" },
+        { key: "Expedite", val: "/'ekspədaIt/ (v) : Xúc tiến, đẩy nhanh" },
+        { key: "Feed", val: "/fiːd/ (v) : Cho ăn" },
+        { key: "Fishing rod", val: "(n) : Cần câu" },
+        { key: "Hat", val: "/hæt/ (n) : Mũ" },
+        { key: "Hazardous", val: "/'hæzərdəs/ (Adj) : Nguy hiểm, độc hại" },
+        { key: "Headquarters", val: "/'hedkwɔːrtərz/ (n) : Trụ sở chính" },
+        {
+          key: "Heating and cooling system",
+          val: "(N) : Hệ thống sưởi và làm mát",
+        },
+        { key: "Hesitate", val: "/'hezIteIt/ (V) Do dự" },
+        { key: "Ideal", val: "/aI'diːəl/ (Adj) : Lý tưởng" },
+        { key: "Impression", val: "/Im'preʃn/ (n): Ấn tượng" },
+        { key: "Flavor", val: "/'fleIvər / (N) : Hương vị" },
+        { key: "Replacement", val: "/rI'pleIsmənt/ (n): Sự thay thế" },
+        { key: "Restrict", val: "/rI'strIkt/ (V) : Hạn chế" },
+        { key: "Revoke", val: "/rI'voυk/ (V) Thu hồi, hủy bỏ" },
+        { key: "Reward", val: "/rI'wɔːrd/ (v) Thưởng" },
+        { key: "Right", val: "/raIt/ (n): Quyền lợi" },
+        { key: "Rivalry", val: "/'raIvlri/ (n) : Sự cạnh tranh" },
+        { key: "Premises", val: "/'premIsIz/ (n) : Cơ ngơi, nhà xưởng" },
+        { key: "Prepare", val: "/prI'per/ (v) : Chuẩn bị" },
+        { key: "Predict", val: "/prI'dIkt/ (v) : Dự đoán" },
+        { key: "Prefer", val: "/prI'fɜːr/ (v) : Thích hơn" },
+        { key: "Scold", val: "/skoυld/ (V) : La mắng" },
+        { key: "Secure", val: "/sə'kjυr/ (Adj) : An toàn / (v) Đạt được" },
+        { key: "Responsible", val: "/rI'spa:nsəbl/ (adj) : Chịu trách nhiệm" },
+        { key: "Securities", val: "/sə'kjυrətiz/ (N): Chứng khoán" },
+        { key: "Reproduction", val: "/ˌriːprə'dʌkʃn/ (N) Sự sao chép" },
+        { key: "Resemblance", val: "/rI'zembləns/ (n) : Sự giống nhau" },
+        { key: "Flexible", val: "/'fleksəbl/ (Adj) : Linh hoạt" },
+        {
+          key: "Alphabetically",
+          val: "/ˌælfə'betIkli/ (Adv) : Theo thứ tự ABC",
+        },
+        { key: "Relieve", val: "/rI'liːv/ (V) : Làm dịu, giảm nhẹ" },
+        { key: "Fluently", val: "/'fluːəntli/ (Adv) : Trôi chảy" },
+        { key: "Flyer", val: "/'flaIər/ (N) : Tờ rơi" },
+        { key: "Relocate", val: "/ˌriː'loʊkeIt/ (V) : Di dời" },
+        { key: "Altitude", val: "/'æltItuːd/ (n) : Độ cao" },
+        { key: "Upset", val: "/ʌp'set/ (Adj) : Buồn bã, khó chịu" },
+        { key: "Versatile", val: "/'vɜːrsətl/ (Adj) : Đa năng" },
+        { key: "Union", val: "/'juːniən/ (n) : Công đoàn" },
+        { key: "Upgrade", val: "/'ʌpgreɪd/ (v) : Nâng cấp" },
+        { key: "Edition", val: "/I'dIʃn/ (N) : Ấn bản" },
+        { key: "Reluctant", val: "/rI'lʌktənt/ (Adj) : Miễn cưỡng" },
+        { key: "Renowned", val: "/rI'naυnd/ (Adj) : Nổi tiếng" },
+        { key: "Elect", val: "/I'lekt/ (v): Bầu chọn" },
+        { key: "Reputation", val: "/ˌrepju'teIʃn/ (n) : Danh tiếng" },
+        {
+          key: "Research and development",
+          val: "(R&D): Nghiên cứu và phát triển",
+        },
+        { key: "Request", val: "/rI'kwest/ (n/v) : Yêu cầu" },
+        { key: "Electronic goods", val: "(n) : Hàng điện tử" },
+        { key: "Magnitude", val: "/'mægnItuːd/ (n) : Tầm quan trọng, độ lớn" },
+        { key: "Mailbox", val: "/'meIlbɑːks/ (n) : Hòm thư" },
+        { key: "Report", val: "/rI'pɔːrt/ (N/V) : Báo cáo" },
+        { key: "Rest", val: "/rest/ (n/v) : Nghỉ ngơi" },
+        { key: "Malfunction", val: "/ˌmæl'fʌŋkʃn/ (n) : Sự cố, hỏng hóc" },
+        { key: "Considerate", val: "/kən'sIdərət/ (Adj) : Chu đáo, ân cần" },
+        { key: "Malnutrition", val: "/ˌmælnuː'trIʃn/ (n) : Suy dinh dưỡng" },
+        { key: "Collapse", val: "/kə'læps/ (V) : Sụp đổ" },
+      ];
+
+      const STORAGE_KEY = "vocabbox_toeic_v3";
+      let data = [];
+      let quizQueue = [];
+      let currentCardIndex = 0;
+      let isFlipped = false;
+      let score = 0;
+
+      // DOM Elements
+      const listEl = document.getElementById("list");
+      const countEl = document.getElementById("count");
+      const flashcardView = document.getElementById("flashcardView");
+      const testView = document.getElementById("testView");
+      const fcFront = document.getElementById("fcFront");
+      const fcBack = document.getElementById("fcBack");
+      const fcProgress = document.getElementById("fcProgress");
+      const autoSpeakCheckbox = document.getElementById("autoSpeak");
+
+      // Init
+      loadData();
+      renderList();
+
+      // --- LOGIC ---
+
+      function loadData() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          data = JSON.parse(stored);
+        } else {
+          data = JSON.parse(JSON.stringify(TOEIC_DATA));
+          saveData();
+        }
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        renderList();
+      }
+
+      function renderList() {
+        const filter = document.getElementById("search").value.toLowerCase();
+        listEl.innerHTML = "";
+        let count = 0;
+        data.forEach((item, index) => {
+          if (
+            filter &&
+            !item.key.toLowerCase().includes(filter) &&
+            !item.val.toLowerCase().includes(filter)
+          )
+            return;
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="item-content">
+              <div class="key-text">${escapeHtml(item.key)}</div>
+              <div class="val-text">${escapeHtml(item.val)}</div>
+            </div>
+            <button class="ghost" style="padding:4px 8px; font-size:12px" onclick="deleteItem(${index})">✕</button>
+          `;
+          listEl.appendChild(div);
+          count++;
+        });
+        countEl.textContent = count;
+      }
+
+      function deleteItem(index) {
+        if (confirm("Xóa từ này?")) {
+          data.splice(index, 1);
+          saveData();
+        }
+      }
+
+      function resetToToeic() {
+        if (confirm(" ")) {
+          data = JSON.parse(JSON.stringify(TOEIC_DATA));
+          saveData();
+          alert("Đã nạp lại dữ liệu gốc!");
+        }
+      }
+
+      function clearAll() {
+        if (confirm("Xóa toàn bộ từ?")) {
+          data = [];
+          saveData();
+        }
+      }
+
+      function importJsonPrompt() {
+        const j = prompt("Dán JSON vào đây:");
+        if (!j) return;
+        try {
+          const arr = JSON.parse(j);
+          if (Array.isArray(arr)) {
+            data = arr;
+            saveData();
+            alert(`Đã nhập ${arr.length} từ!`);
+          }
+        } catch (e) {
+          alert("Lỗi JSON");
+        }
+      }
+
+      // === SPEECH FUNCTION ===
+      function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+
+        // Ngắt lời cũ nếu đang nói dở
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US"; // Giọng Anh-Mỹ
+        utterance.rate = 0.9; // Tốc độ hơi chậm một chút cho dễ nghe
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function speakCurrentWord() {
+        if (quizQueue.length > 0 && currentCardIndex < quizQueue.length) {
+          const word = quizQueue[currentCardIndex].key;
+          speak(word);
+        }
+      }
+
+      // === LEARNING SESSION ===
+
+      function startSession() {
+        if (data.length < 4) return alert("Cần ít nhất 4 từ để bắt đầu học!");
+        quizQueue = [...data].sort(() => Math.random() - 0.5);
+        currentCardIndex = 0;
+        score = 0;
+
+        const mode = document.getElementById("learnMode").value;
+        if (mode === "flashcard") {
+          flashcardView.classList.remove("hidden");
+          testView.classList.add("hidden");
+          showFlashcard();
+        } else {
+          flashcardView.classList.add("hidden");
+          testView.classList.remove("hidden");
+          showTestQuestion();
+        }
+      }
+
+      // FLASHCARD
+      function showFlashcard() {
+        if (currentCardIndex >= quizQueue.length) return alert("Hết thẻ!");
+        const item = quizQueue[currentCardIndex];
+        isFlipped = false;
+        fcFront.textContent = item.key;
+        fcBack.textContent = "???";
+        fcBack.style.opacity = "0";
+        fcProgress.textContent = `${currentCardIndex + 1}/${quizQueue.length}`;
+      }
+
+      function flipCard() {
+        const item = quizQueue[currentCardIndex];
+        isFlipped = !isFlipped;
+        if (isFlipped) {
+          fcBack.textContent = item.val;
+          fcBack.style.opacity = "1";
+          // Tự động đọc nếu bật chế độ
+          if (autoSpeakCheckbox.checked) {
+            speak(item.key);
+          }
+        } else {
+          fcBack.style.opacity = "0";
+        }
+      }
+
+      function nextCard(known) {
+        if (!known) quizQueue.push(quizQueue[currentCardIndex]);
+        currentCardIndex++;
+        if (currentCardIndex < quizQueue.length) {
+          showFlashcard();
+        } else {
+          alert("Hoàn thành bộ thẻ!");
+          flashcardView.classList.add("hidden");
+        }
+      }
+
+      // TEST MODE
+      function showTestQuestion() {
+        if (currentCardIndex >= quizQueue.length) {
+          testView.classList.add("hidden");
+          return alert(`Kết thúc! Điểm số: ${score}`);
+        }
+
+        const item = quizQueue[currentCardIndex];
+        document.getElementById("testQuestion").textContent = item.val; // Hiện nghĩa -> Đoán từ (khó hơn xíu)
+        // Hoặc muốn Hiện từ -> Đoán nghĩa?
+        // Logic gốc của bạn là: Show Key -> Guess Value?
+        // Để luyện nghe/nhìn từ: Show Key -> Guess Value.
+        // Code cũ mình làm: Show Key -> Guess Value.
+        // Nhưng ở Test mode, ta thường muốn check hiểu nghĩa.
+        // Để đồng bộ với yêu cầu "đọc từ", ta sẽ Show Key ở câu hỏi cho dễ.
+        document.getElementById("testQuestion").textContent = item.key;
+
+        document.getElementById("testScore").textContent = `Điểm: ${score}`;
+        document.getElementById("testResult").textContent = "";
+        document.getElementById("btnNextTest").classList.add("hidden");
+
+        // Tạo đáp án nhiễu
+        let options = [item];
+        while (options.length < 4) {
+          const rnd = data[Math.floor(Math.random() * data.length)];
+          if (!options.includes(rnd)) options.push(rnd);
+        }
+        options.sort(() => Math.random() - 0.5);
+
+        const box = document.getElementById("testOptions");
+        box.innerHTML = "";
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.textContent = opt.val; // Đáp án là Nghĩa
+          btn.onclick = () => checkAnswer(opt, item, btn);
+          box.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(selected, correct, btn) {
+        const opts = document.getElementById("testOptions").children;
+        for (let b of opts) b.disabled = true;
+
+        if (selected === correct) {
+          btn.style.background = "var(--correct)";
+          btn.style.color = "#000";
+          document.getElementById("testResult").textContent = "Chính xác! 🎉";
+          document.getElementById("testResult").style.color = "var(--correct)";
+          score++;
+
+          // Tự động đọc từ đúng
+          if (autoSpeakCheckbox.checked) {
+            speak(correct.key);
+          }
+        } else {
+          btn.style.background = "var(--wrong)";
+          document.getElementById(
+            "testResult"
+          ).textContent = `Sai! Đáp án đúng là: ${correct.val}`;
+          document.getElementById("testResult").style.color = "var(--wrong)";
+          // Highlight đúng
+          for (let b of opts) {
+            if (b.textContent === correct.val) {
+              b.style.background = "var(--correct)";
+              b.style.color = "#000";
+            }
+          }
+          // Vẫn đọc từ đúng để sửa sai
+          if (autoSpeakCheckbox.checked) speak(correct.key);
+        }
+        document.getElementById("btnNextTest").classList.remove("hidden");
+      }
+
+      function nextTestQuestion() {
+        currentCardIndex++;
+        showTestQuestion();
+      }
+
+      // Keyboard
+      document.body.onkeyup = (e) => {
+        if (e.code === "Space" && !flashcardView.classList.contains("hidden")) {
+          flipCard();
+        }
+        if (
+          e.code === "ArrowRight" &&
+          !flashcardView.classList.contains("hidden")
+        ) {
+          nextCard(true);
+        }
+      };
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+    </script>
+  </body>
+</html>
