@@ -1,1315 +1,1864 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>VocabBox — TOEIC (Có phát âm)</title>
+    <title>Trắc nghiệm KHVLĐC - Full Data</title>
     <style>
       :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --accent: #38bdf8;
-        --correct: #4ade80;
-        --wrong: #f87171;
-        --muted: #94a3b8;
-        --text: #f1f5f9;
-        --glass: rgba(255, 255, 255, 0.05);
-        --border: rgba(255, 255, 255, 0.1);
+        --bg: #f0f9ff;
+        --card-bg: #ffffff;
+        --primary: #0284c7;
+        --accent: #f59e0b;
+        --text: #1f2937;
+        --correct: #10b981;
+        --wrong: #ef4444;
       }
-      html,
       body {
-        height: 100%;
         margin: 0;
-        font-family: "Segoe UI", Inter, Roboto, sans-serif;
-        background-color: var(--bg);
-        color: var(--text);
-      }
-      body {
         padding: 20px;
-        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
       }
       .container {
-        max-width: 1000px;
-        margin: 0 auto;
+        max-width: 800px;
+        width: 100%;
       }
       h1 {
-        font-size: 22px;
-        margin: 0 0 10px 0;
-        color: var(--accent);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .row {
-        display: flex;
-        gap: 20px;
-        flex-wrap: wrap;
-      }
-      .panel {
-        flex: 1;
-        min-width: 300px;
-        background: var(--card);
-        border-radius: 12px;
-        padding: 16px;
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-      }
-      label {
-        font-size: 12px;
-        color: var(--muted);
-        margin-bottom: 6px;
+        text-align: center;
+        color: var(--primary);
+        margin-bottom: 5px;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
       }
-      input,
-      textarea,
-      select {
-        width: 100%;
-        padding: 10px;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-        background: #0f172a;
-        color: white;
-        box-sizing: border-box;
-        margin-bottom: 10px;
-        font-family: inherit;
+      .sub {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 20px;
+        font-size: 14px;
       }
-      button {
-        background: var(--accent);
-        color: #0f172a;
-        font-weight: 600;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: opacity 0.2s;
+      .card {
+        background: var(--card-bg);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border-top: 5px solid var(--primary);
       }
-      button:hover {
-        opacity: 0.9;
-      }
-      button.ghost {
-        background: transparent;
-        color: var(--muted);
-        border: 1px solid var(--border);
-      }
-      button.ghost:hover {
-        color: var(--text);
-        border-color: var(--text);
-      }
-      .btn-group {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 10px;
-      }
-      .list {
-        flex: 1;
-        overflow-y: auto;
-        max-height: 400px;
-        border-top: 1px solid var(--border);
-        margin-top: 10px;
-        padding-top: 10px;
-      }
-      .item {
-        background: var(--glass);
-        padding: 10px;
-        border-radius: 6px;
-        margin-bottom: 8px;
+      .stats {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-      }
-      .item-content {
-        flex: 1;
-        margin-right: 10px;
-      }
-      .key-text {
         font-weight: bold;
-        color: var(--accent);
-        margin-bottom: 2px;
-      }
-      .val-text {
-        font-size: 0.9em;
-        color: #cbd5e1;
-      }
-
-      /* Quiz Styles */
-      .quiz-area {
-        background: #0f172a;
-        border-radius: 12px;
-        padding: 20px;
-        text-align: center;
-        min-height: 250px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        border: 1px solid var(--border);
-        margin-top: 10px;
-        position: relative;
-      }
-      .flashcard {
-        font-size: 32px;
-        font-weight: bold;
-        margin-bottom: 15px;
-        min-height: 50px;
-        cursor: pointer;
-        user-select: none;
-      }
-      .answer-box {
-        font-size: 18px;
-        color: var(--accent);
-        min-height: 40px;
+        color: #6b7280;
         margin-bottom: 20px;
-        padding: 10px;
-        border-radius: 8px;
-        background: var(--glass);
-        transition: opacity 0.3s;
       }
-      .progress {
-        font-size: 12px;
-        color: var(--muted);
-        position: absolute;
-        top: 10px;
-        right: 15px;
+      .question {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 25px;
+        line-height: 1.5;
+        color: #111827;
       }
-      .speaker-btn {
-        background: transparent;
-        border: 1px solid var(--accent);
-        color: var(--accent);
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        cursor: pointer;
-        margin-left: 10px;
-        transition: all 0.2s;
+      .options {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
       }
-      .speaker-btn:hover {
-        background: var(--accent);
-        color: #0f172a;
+      @media (min-width: 600px) {
+        .options {
+          grid-template-columns: 1fr 1fr;
+        }
       }
-      .speaker-btn:active {
-        transform: scale(0.95);
-      }
-
-      /* Test Mode */
-      .test-options button {
-        display: block;
-        width: 100%;
+      button {
+        background: #f9fafb;
+        border: 2px solid #e5e7eb;
+        padding: 15px;
+        border-radius: 10px;
         text-align: left;
-        margin-bottom: 8px;
-        padding: 12px;
-        background: var(--glass);
+        cursor: pointer;
+        font-size: 16px;
         color: var(--text);
-        border: 1px solid var(--border);
-        font-size: 15px;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
       }
-      .test-options button:hover {
-        background: rgba(255, 255, 255, 0.1);
+      button:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: #e0f2fe;
       }
-      .hidden {
+      button:disabled {
+        opacity: 0.9;
+        cursor: default;
+      }
+      .correct {
+        background: #d1fae5 !important;
+        border-color: var(--correct) !important;
+        color: #064e3b !important;
+        font-weight: bold;
+      }
+      .wrong {
+        background: #fee2e2 !important;
+        border-color: var(--wrong) !important;
+        color: #991b1b !important;
+      }
+      .feedback {
+        margin-top: 25px;
+        padding: 20px;
+        background: #fffbeb;
+        border-radius: 8px;
+        border-left: 5px solid var(--accent);
         display: none;
+      }
+      .nav-btn {
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        font-weight: bold;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        text-align: center;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .nav-btn:hover {
+        opacity: 0.9;
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <header style="margin-bottom: 20px">
-        <h1>
-          VocabBox
-          <span
-            style="
-              font-size: 14px;
-              font-weight: normal;
-              background: var(--glass);
-              padding: 4px 8px;
-              border-radius: 4px;
-            "
-          >
-            🔊 Text-to-Speech
-          </span>
-        </h1>
-        <div style="font-size: 14px; color: var(--muted)">
-          Đã tích hợp phát âm tự động. Nhớ bật âm thanh thiết bị!
-        </div>
-      </header>
+      <h1>Ôn Tập KHVLĐC</h1>
+      <div class="sub">design by pham van thanh</div>
 
-      <div class="row">
-        <div class="panel">
-          <label>Công cụ dữ liệu</label>
-          <div class="btn-group">
-            <button class="ghost" onclick="resetToToeic()"></button>
-            <button class="ghost" onclick="importJsonPrompt()"></button>
-            <button class="ghost" onclick="clearAll()">🗑 Xóa hết</button>
-          </div>
-          <div style="margin-bottom: 10px">
-            <input
-              id="search"
-              placeholder="🔍 Tìm kiếm..."
-              oninput="renderList()"
-            />
-          </div>
-
-          <label>Danh sách từ (<span id="count">0</span>)</label>
-          <div class="list" id="list"></div>
+      <div class="card">
+        <div class="stats">
+          <span>Câu: <span id="qCount">1/0</span></span>
+          <span>Điểm: <span id="score">0</span></span>
         </div>
 
-        <div class="panel">
+        <div class="question" id="qText">Loading...</div>
+        <div class="options" id="optContainer"></div>
+
+        <div class="feedback" id="feedback">
           <div
-            style="
-              border-bottom: 1px solid var(--border);
-              padding-bottom: 15px;
-              margin-bottom: 15px;
-            "
+            style="font-weight: bold; color: var(--accent); margin-bottom: 5px"
           >
-            <label>Chế độ học</label>
-            <div class="btn-group">
-              <select id="learnMode" style="width: auto; margin-bottom: 0">
-                <option value="flashcard">Flashcard (Lật thẻ)</option>
-                <option value="test">Trắc nghiệm (4 đáp án)</option>
-              </select>
-              <button onclick="startSession()">Bắt đầu học</button>
-            </div>
-            <div
-              style="margin-top: 10px; font-size: 13px; color: var(--accent)"
-            >
-              <label
-                style="
-                  display: inline-flex;
-                  align-items: center;
-                  cursor: pointer;
-                "
-              >
-                <input
-                  type="checkbox"
-                  id="autoSpeak"
-                  checked
-                  style="width: auto; margin: 0 5px 0 0"
-                />
-                Tự động phát âm khi hiện đáp án
-              </label>
-            </div>
+            💡 Giải thích:
           </div>
-
-          <div id="flashcardView" class="hidden">
-            <div class="quiz-area">
-              <div class="progress" id="fcProgress">0/0</div>
-
-              <div style="margin-bottom: 20px">
-                <div class="flashcard" id="fcFront" onclick="flipCard()">
-                  ...
-                </div>
-                <button
-                  class="speaker-btn"
-                  onclick="speakCurrentWord()"
-                  title="Nghe phát âm"
-                >
-                  🔊
-                </button>
-              </div>
-
-              <div class="answer-box" id="fcBack" style="opacity: 0">...</div>
-
-              <div
-                class="btn-group"
-                style="justify-content: center; margin-top: auto"
-              >
-                <button class="ghost" onclick="nextCard(false)">
-                  Chưa thuộc
-                </button>
-                <button onclick="nextCard(true)">Đã thuộc</button>
-              </div>
-              <div
-                style="font-size: 12px; color: var(--muted); margin-top: 10px"
-              >
-                (Phím Space: Lật | Mũi tên: Chuyển)
-              </div>
-            </div>
-          </div>
-
-          <div id="testView" class="hidden">
-            <div class="quiz-area" style="text-align: left; display: block">
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  margin-bottom: 15px;
-                "
-              >
-                <span style="color: var(--accent); font-weight: bold"
-                  >Chọn nghĩa đúng:</span
-                >
-                <span id="testScore" style="color: var(--muted)">Điểm: 0</span>
-              </div>
-
-              <div
-                style="
-                  display: flex;
-                  align-items: center;
-                  gap: 10px;
-                  margin-bottom: 20px;
-                "
-              >
-                <div
-                  class="flashcard"
-                  id="testQuestion"
-                  style="margin: 0; text-align: left"
-                >
-                  ...
-                </div>
-                <button
-                  class="speaker-btn"
-                  style="width: 30px; height: 30px; font-size: 16px"
-                  onclick="speakCurrentWord()"
-                >
-                  🔊
-                </button>
-              </div>
-
-              <div class="test-options" id="testOptions"></div>
-              <div
-                id="testResult"
-                style="min-height: 24px; font-weight: bold; margin-top: 15px"
-              ></div>
-              <button
-                id="btnNextTest"
-                class="hidden"
-                style="width: 100%; margin-top: 10px"
-                onclick="nextTestQuestion()"
-              >
-                Câu tiếp theo ➜
-              </button>
-            </div>
-          </div>
+          <div id="explain"></div>
         </div>
+
+        <button
+          class="nav-btn"
+          id="nextBtn"
+          onclick="nextQ()"
+          style="display: none"
+        >
+          Câu tiếp theo ➜
+        </button>
       </div>
     </div>
 
     <script>
-      const TOEIC_DATA = [
-        { key: "Available", val: "/ə'veıləbl/ (adj) : có sẵn, có mặt" },
-        { key: "Eligible", val: "/ɛlədzəbl/ (adj) : đủ điều kiện, tư cách" },
-        { key: "Reliable", val: "/rı'laıəbl/ (adj): đáng tin cậy" },
-        { key: "Representative", val: "/reprizentǝtiv/ (n): người đại diện" },
-        { key: "Assess", val: "/ǝ'ses/ (v): đánh giá, định ra" },
-        { key: "Establish", val: "/r'stæblı∫/ (v): thành lập, thiết lập" },
-        { key: "Approximately", val: "/ə'praksəmətli/ (adv) : xấp xỉ" },
-        { key: "Estimate", val: "/'ɛstəmət/ (v): ước tính, định giá" },
-        { key: "Implement", val: "/'ımpləmənt/ (v): thực thi, tiến hành" },
-        { key: "Competitive", val: "/kəm'petetiv/ (adj): cạnh tranh" },
-        { key: "Issue", val: "/'1fu/ (n) : ấn bản / vấn đề" },
-        { key: "Commitment", val: "/kə'mıtmənt/ (n): sự cam kết, tận tâm" },
-        { key: "Process", val: "/'prases/ (n) quy trình" },
-        { key: "Suspend", val: "/sə'spend/ (v): đình chỉ, treo, trì hoãn" },
-        { key: "Survey", val: "/'sərver/ (n): cuộc khảo sát" },
-        { key: "Drastically", val: "/'dræstıkli/ (adv): mạnh mẽ, mãnh liệt" },
-        { key: "Incentive", val: "/In'sentIv/ (n): trợ cấp, khuyến khích" },
-        { key: "Productivity", val: "/pradak'tīvǝtj/ (n): năng suất" },
-        { key: "Alternative", val: "/əltərnətiv/ (n): thay thế" },
-        { key: "Investigation", val: "/,vestǝ'gerſn/ (n): sự điều tra" },
-        { key: "Compensate", val: "/'kampən,sert/ (v): bồi thường" },
-        { key: "Attractive", val: "/ə'træktiv/ (adj): thu hút, hấp dẫn" },
-        { key: "Appliance", val: "/ə'plaıəns/ (n): thiết bị (nhà ở)" },
+      const DATA = [
         {
-          key: "Increasingly",
-          val: "/In'krisınli/ (adv) : tăng lên, nhiều hơn",
+          q: "1. Thuế không có chức năng nào sau đây:",
+          o: [
+            "A. Điều tiết chu kỳ kinh tế",
+            "B. Huy động nguồn thu cho nhà nước",
+            "C. Định hướng giá trị",
+            "D. Điều tiết thu nhập, góp phần đảm bảo công bằng xã hội",
+          ],
+          a: 2,
+          e: "",
         },
         {
-          key: "Substantially",
-          val: "/səb'stænſəli/ (adv): đáng kể, quan trọng",
+          q: "2. Thuế có vai trò tạo lập nguồn thu chủ yếu cho NSNN vì:",
+          o: [
+            "A. Thuế không có tính hoàn trả trực tiếp",
+            "B. Thuế có phạm vi điều tiết rộng",
+            "C. Thuế có phạm vi điều tiết rộng và có tính hoàn trả trực tiếp",
+            "D. Thuế có phạm vi điều tiết rộng và có tính bắt buộc",
+          ],
+          a: 3,
+          e: "",
         },
-        { key: "Precaution", val: "/prīko∫n/ (n) : sự phòng ngừa, thận trọng" },
-        { key: "Progressive", val: "/prǝ'gresiv/ (adj): phát triển, tiến bộ" },
-        { key: "Priority", val: "/prar'arǝtj/ (n): sự ưu tiên" },
-        { key: "Reservation", val: "/rezər'veın/ (n) : sự đặt chỗ" },
-        { key: "Applicant", val: "/'æplıkənt/ (n): ứng viên" },
         {
-          key: "Release",
-          val: "/rr'lis/ (v), (n): Tung ra, phát hành, phóng thích",
+          q: "3. Thuế có thể góp phần điều tiết vĩ mô nền kinh tế vì:",
+          o: [
+            "A. Thuế có tính bắt buộc",
+            "B. Thuế có tính không hoàn trả trực tiếp",
+            "C. Thuế có phạm vi điều tiết rộng",
+            "D. Thuế điều tiết vào thu nhập của các chủ thể kinh tế",
+          ],
+          a: 3,
+          e: "",
         },
-        { key: "Receipt", val: "/rr'sit/ (n) : Hóa đơn" },
         {
-          key: "Inventory",
-          val: "/'Inventori/ (n) : hàng tồn kho, sự kiểm kê",
+          q: "4. Tính bắt buộc của thuế khác với phạt tiền ở chỗ:",
+          o: [
+            "A. Tính bắt buộc của thuế là tính bắt buộc phi hình sự",
+            "B. Tính bắt buộc của thuế là tính bắt buộc hình sự",
+            "C. Tính bắt buộc của thuế được thực hiện bởi quyền lực chính trị đặc biệt của nhà nước",
+            "D. Tính bắt buộc của thuế mang tính đơn phương, vô điều kiện",
+          ],
+          a: 0,
+          e: "",
         },
-        { key: "Itinerary", val: "/ar'tınǝreri/ (n): lịch trình" },
-        { key: "Access", val: "/'ækses/ (n) : lối vào, sự truy cập" },
-        { key: "Account", val: "/ə'kaʊnt/ (n): tài khoản" },
-        { key: "Expenditure", val: "/ık'spendǝtfər/ (n): chi phí" },
         {
-          key: "Address",
-          val: "/'ædres/ (v): giải quyết, đưa ra bài phát biểu",
+          q: "5. Yếu tố nào sau đây được coi là “linh hồn” của một sắc thuế",
+          o: [
+            "A. Người nộp thuế",
+            "B. Cơ sở thuế",
+            "C. Đối tượng chịu thuế",
+            "D. Thuế suất",
+          ],
+          a: 3,
+          e: "",
         },
-        { key: "Finally", val: "/'faınəli/ (adv) : cuối cùng" },
-        { key: "Proposal", val: "/prə'poʊzl/ (n) : đề xuất" },
-        { key: "Accommodate", val: "/ə'ka:mədert/ (v): chứa, đáp ứng" },
-        { key: "Advance", val: "/əd'væns/ (n) sự tiến bộ" },
-        { key: "Sharply", val: "/'fa:rpli/ (adv) : rõ rệt sắc nét" },
-        { key: "Notify", val: "/'noʊtıfaı/ (v): Thông báo" },
-        { key: "Analysis", val: "/ə'næləsi:z/ (n): Sự phân tích" },
-        { key: "Announce", val: "(v) : Thông báo" },
         {
-          key: "Belongings",
-          val: "/br'lo:nınz/ (n): đồ dùng (tài sản) cá nhân",
+          q: "6. Loại mức thuế nào sau đây có thuế suất tăng dần theo mức độ tăng của cơ sở thuế",
+          o: [
+            "A. Mức thuế tỷ lệ",
+            "B. Mức thuế tuyệt đối",
+            "C. Mức thuế lũy tiến",
+            "D. Mức thuế thống nhất",
+          ],
+          a: 2,
+          e: "",
         },
-        { key: "Benefit", val: "/'benefit/ (n): lợi ích, phúc lợi" },
-        { key: "Complete", val: "/kəm'plit/ (v): hoàn thành" },
-        { key: "Maintenance", val: "/'meintənəns/ (n): sự bảo trì, bảo dưỡng" },
-        { key: "Confirm", val: "/kən'f3:rm/ (v): xác nhận" },
-        { key: "Delivery", val: "/dı'lıvəri/ (n): sự vận chuyển" },
-        { key: "Postpone", val: "(v) : trì hoãn" },
-        { key: "Include", val: "/ın'klu:d/ (v) : bao gồm" },
-        { key: "Essential", val: "/r'senfl/ (adj) : cần thiết" },
-        { key: "Executive", val: "/ıg'zekjǝtıv/ (n): giám đốc điều hành" },
         {
-          key: "Facility",
-          val: "/fə'sıləti/ (n) : phương tiện, cơ sở vật chất",
+          q: "7. Loại mức thuế nào sau đây thể hiện bằng số tuyệt đối không đổi với mọi đối tượng chịu thuế:",
+          o: [
+            "A. Mức thuế tuyệt đối",
+            "B. Mức thuế tương đối",
+            "C. Mức thuế tỷ lệ",
+            "D. Mức thuế thống nhất",
+          ],
+          a: 2,
+          e: "",
         },
-        { key: "Assignment", val: "/ə'saınmənt/ (n): công việc, nhiệm vụ" },
-        { key: "Reimbursement", val: "/,ri:ım'b3:rsmənt/ (n) : sự bồi hoàn" },
-        { key: "Regulation", val: "/regju'lerſn/ (n): quy định, điều lệ" },
-        { key: "Decline", val: "/dı'klaın/ (v) suy giảm, từ chối" },
-        { key: "Forfeit", val: "/'fo:rfət/ (v) : từ bỏ, từ chối" },
-        { key: "Congestion", val: "/kən'dzest∫ən/ (n): tắc nghẽn" },
-        { key: "Prosper", val: "/'pra:sper/ (v) : làm cho thịnh vượng" },
-        { key: "Negotiate", val: "/nr'gooſiert/ (v) : đàm phán" },
-        { key: "Potential", val: "/pə'tenfl/ (n), (adj): tiềm năng" },
-        { key: "Decrease", val: "/dr'kri:s/ (v), (n) : giảm xuống" },
-        { key: "Conveniently", val: "/kən'vi:niəntli/ (adv): thuận tiện" },
-        { key: "Consume", val: "/kən'su:m/ (v) tiêu thụ, tiêu dùng" },
-        { key: "Expand", val: "/ık'spænd/ (v) mở rộng" },
-        { key: "Ingredient", val: "/ın'gri:diənt/ (n) thành phần" },
-        { key: "Duration", val: "/du'reın/ (n): giai đoạn" },
-        { key: "Customer", val: "/'kaʌstəmər/ (n): khách hàng" },
-        { key: "Invitation", val: "/Inviter∫n/ (n) : lời mời" },
-        { key: "Introduce", val: "/Intrǝ'dju:s/ (v): giới thiệu" },
-        { key: "Maintain", val: "/mein'tein/ (v): duy trì, bảo trì" },
-        { key: "Manufacturer", val: "/mænju'fæktərər/ (n) : nhà sản xuất" },
-        { key: "Nominal", val: "/'na:mınl/ (adj): nhỏ, tối thiểu" },
-        { key: "Procedure", val: "/prǝ'si:dzər/ (n) : Quy trình, thủ tục" },
-        { key: "Produce", val: "/prǝ'du:s/ (n): sản phẩm, nông sản" },
-        { key: "Profit", val: "/'pra:fit/ (n) : lợi nhuận" },
-        { key: "Promote", val: "/prǝ'moʊt/ (v) : Thúc đẩy, thăng chức" },
-        { key: "Raise", val: "/reiz/ (n), (v) : sự tăng lên, tăng lương" },
-        { key: "Guarantee", val: "/gærən'ti:/ (v) : cam kết, bảo hành" },
-        { key: "Assume", val: "/ə'su:m/ (v) : đảm đương, gánh vác / cho rằng" },
-        { key: "Lease", val: "/li:s/ (v), (n): thuê, hoặc cho thuê" },
-        { key: "Nominate", val: "/'na:minert/ (v) : đề cử" },
-        { key: "Effective", val: "/r'fektiv/ (adj) : hiệu quả" },
-        { key: "Immediate", val: "/'mi:diət/ (adj) : trực tiếp, ngay lập tức" },
-        { key: "Considerable", val: "/kən'sıdərəbl/ (adj): đáng kể, lớn lao" },
-        { key: "Prescribe", val: "/prr'skraib/ (v) : kê đơn" },
-        { key: "Major", val: "/'meıdzər/ (adj): chính, chủ yếu" },
-        { key: "Acknowledge", val: "/ək'na:lıd3/ (v) thừa nhận, báo đã nhận" },
-        { key: "Advent", val: "/'ædvent/ (n) : sự xuất hiện" },
-        { key: "Promptly", val: "/'pra:mptli/ (adv) : nhanh chóng, chính xác" },
-        { key: "Acceptable", val: "/ək'septəbl/ (adj): có thể chấp nhận được" },
-        { key: "Accommodation", val: "/ə,ka:mə'derſn/ (n) : nơi ở" },
-        { key: "Venue", val: "/'venju:/ (n) : địa điểm (sự kiện)" },
-        { key: "Warrant", val: "/'wa:rənt/ (v): bảo hành, cam kết" },
-        { key: "Purchase", val: "/'ps:rtfəs/ (v), (n) : mua sắm" },
-        { key: "Withdraw", val: "/wIe'dro:/ (v) : rút (tiền, lui)" },
-        { key: "Indicate", val: "/'ındıkeit/ (v): chỉ ra" },
-        { key: "Renovation", val: "/rene'verſn/ (n) : sự cải tạo, sửa chữa" },
-        { key: "Notice", val: "/'nortis/ (n): thông báo" },
-        { key: "Notification", val: "/noutıfı'ker n/ (n) : sự thông báo" },
-        { key: "Refund", val: "/'rifand/ (v), (n): hoàn trả tiền" },
-        { key: "Remit", val: "/rr'mit/ (v) : chuyển, gửi tiền" },
-        { key: "Renew", val: "/rr'nu/ (v): gia hạn, làm mới lại" },
-        { key: "Residential", val: "/reze'denfl/ (Adj) : (thuộc) dân cư" },
-        { key: "Opportunity", val: "/apər'tunǝti/ (n) : cơ hội" },
-        { key: "Resources", val: "/rr'sors/ (n): Nguồn, nguồn lực" },
-        { key: "Respond to", val: "/rr'spand/ (v) : phản hồi" },
-        { key: "Prospective", val: "/prǝ'spektiv/ (adj) : tiềm năng" },
         {
-          key: "Patronage",
-          val: "/'pætrǝnıd3/ (n) : sự đỡ đầu, lui tới (khách quen)",
+          q: "8. Căn cứ vào phương thức đánh thuế, thuế được phân loại thành:",
+          o: [
+            "A. Thuế thực và thuế cá nhân",
+            "B. Thuế tiêu dùng và thuế thu nhập",
+            "C. Thuế trực thu và thuế gián thu",
+            "D. Thuế tiêu dùng, thuế thu nhập và thuế tài sản",
+          ],
+          a: 2,
+          e: "",
         },
-        { key: "Terminate", val: "/'tərmə,next/ (v): chấm dứt, hủy bỏ" },
-        { key: "Implication", val: "/Implǝ'keın/ (n) : sự ngụ ý, hệ quả" },
-        { key: "Afford", val: "/ə'ford/ (v): đủ khả năng (tài chính)" },
-        { key: "Numerous", val: "/numərəs/ (adj) : nhiều" },
-        { key: "React to", val: "/ri'ækt/ (v) phản ứng lại" },
-        { key: "Application form", val: "(n): mẫu, đơn xin việc" },
-        { key: "Approve", val: "/ə'pruv/ (v): phê chuẩn" },
-        { key: "Feedback", val: "/'fidbæk/ (n) : phản hồi" },
-        { key: "Annual", val: "/'ænyuǝl/ (adj) : hàng năm" },
-        { key: "Agenda", val: "/ə'dzɛndə / (n): Chương trình nghị sự" },
-        { key: "Frequent", val: "/'frikwənt/ (adj): thường xuyên" },
-        { key: "Eager", val: "/'igər/ (adj) : háo hức, hăm hở" },
         {
-          key: "Periodical",
-          val: "/pıri'adıkl/ (n): tạp chí xuất bản định kỳ",
+          q: "9. Căn cứ vào cơ sở thuế, thuế được phân loại thành:",
+          o: [
+            "A. Thuế thực và thuế cá nhân",
+            "B. Thuế tiêu dùng và thuế thu nhập",
+            "C. Thuế trực thu và thuế gián thu",
+            "D. Thuế tiêu dùng, thuế thu nhập và thuế tài sản",
+          ],
+          a: 3,
+          e: "",
         },
-        { key: "Effect", val: "/1'fekt/ (n): hiệu lực, hiệu ứng" },
-        { key: "Fault", val: "/folt/ (n): lỗi, trách nhiệm" },
-        { key: "Efficient", val: "/1'f1fnt/ (adj): Hiệu quả" },
-        { key: "Remainder", val: "/rı'meındər/ (n): phần còn lại" },
-        { key: "Candidate", val: "/'kændə,dert/ (n) : ứng viên" },
-        { key: "Cautiously", val: "/'kofəsli/ (adv): thận trọng" },
-        { key: "Conference", val: "/kanfrəns/ (n) : hội nghị" },
-        { key: "Permit", val: "/pər'mıt/ (v) cho phép, (n) giấy phép" },
-        { key: "Boost", val: "/bust/ (v): Thúc đẩy, tăng cường" },
-        { key: "Accept", val: "/ək'sept/ (v) : chấp nhận" },
-        { key: "Confirmation", val: "/kanfər'meın/ (n) : sự xác nhận" },
-        { key: "Appointment", val: "/ə'pointment/ (n) : Cuộc hẹn" },
-        { key: "Attract", val: "/ə'trækt/ (v): Thu hút" },
-        { key: "Aboard", val: "/ə'bɔ:rd/ (adv): Trên tàu, thuyền, máy bay" },
-        { key: "Acquisition", val: "/ækwI'zın/ (n): Việc mua lại, thôn tính" },
-        { key: "Accessible", val: "/ək'sesəbl/ (adj): Có thể tiếp cận" },
-        { key: "Variety", val: "/və'rarəti/ (n): Sự đa dạng" },
-        { key: "Quality control", val: "(N) : Kiểm tra chất lượng" },
-        { key: "Construction", val: "/kən'stroksn/ (n) : Sự xây dựng" },
-        { key: "Obvious", val: "/'a:bvies/ (adj): Rõ ràng, hiển nhiên" },
-        { key: "Fine", val: "/fain/ (n): Tiền phạt / (adj) Tốt" },
-        { key: "Asset", val: "/'æset/ (n): Tài sản" },
-        { key: "Conduct", val: "/kən'dakt/ (v) : Thực hiện, tiến hành" },
-        { key: "Baggage", val: "/'bægīdz/ (n): Hành lý" },
-        { key: "Immediately", val: "/r'mi:diətli/ (adv) : Ngay lập tức" },
         {
-          key: "Observance",
-          val: "/əbzə:rvəns/ (n) : Sự tuân theo, lễ kỷ niệm",
+          q: "10. Loại thuế nào sau đây được phân loại theo mối quan hệ giữa thuế với thu nhập:",
+          o: [
+            "A. Thuế tiêu dùng",
+            "B. Thuế lũy thoái",
+            "C. Thuế thu nhập",
+            "D. Thuế gián thu",
+          ],
+          a: 2,
+          e: "",
         },
-        { key: "Obsolete", val: "/a:bsə'li:t/ (adj) : Cổ xưa, lỗi thời" },
-        { key: "Occupation", val: "/a:kju'per n/ (n): Nghề nghiệp" },
-        { key: "Effort", val: "/'efǝrt/ (n) : Nỗ lực" },
-        { key: "Except", val: "/ık'sept/ (prep): Ngoại trừ" },
-        { key: "Across", val: "/ə'kra:s/ (prep): Qua, Ngang qua" },
         {
-          key: "Occupant",
-          val: "/'a:kəpənt/ (n) : Người sở hữu, người thuê (nhà)",
+          q: "11. Máy móc thiết bị nhập khẩu để sử dụng trực tiếp vào hoạt động nghiên cứu khoa học thuộc diện:",
+          o: [
+            "A. Không chịu thuế GTGT",
+            "B. Chịu thuế GTGT",
+            "C. Không chịu thuế GTGT nếu thuộc loại trong nước đã sản xuất được",
+            "D. Không chịu thuế GTGT nếu thuộc loại trong nước chưa sản xuất được",
+          ],
+          a: 3,
+          e: "",
         },
-        { key: "Accountant", val: "/ə'kaʊntənt/ (n): Kế toán viên" },
-        { key: "Board meeting", val: "(n) : Cuộc họp ban giám đốc" },
-        { key: "Development", val: "/dī'veləpmənt/ (n) : Sự phát triển" },
-        { key: "Occupy", val: "/'a:kjupar/ (v) : Chiếm đóng, giữ chỗ" },
+        {
+          q: "12. Đối với sản phẩm cơ sở kinh doanh xuất để tiêu dùng nội bộ không phục vụ cho sản xuất, kinh doanh thì",
+          o: [
+            "A. Không phải tính thuế GTGT đầu ra, không được khấu trừ thuế GTGT đầu vào dùng để sản xuất số hàng hoá này",
+            "B. Phải tính thuế GTGT đầu ra, được khấu trừ thuế GTGT đầu vào dùng để sản xuất số hàng hoá này",
+            "C. Phải tính thuế GTGT đầu ra nhưng không được khấu trừ thuế GTGT đầu vào dùng để sản xuất số hàng hoá này",
+            "D. Không phải tính thuế GTGT đầu ra, nhưng được khấu trừ thuế GTGT đầu vào dùng để sản xuất số hàng hoá này",
+          ],
+          a: 1,
+          e: "",
+        },
+        {
+          q: "13. Thời điểm để xác định doanh thu tính thuế GTGT đối với bán hàng trả góp là:",
+          o: [
+            "A. Thời điểm người mua trả tiền",
+            "B. Thời điểm chuyển giao quyền sở hữu hàng hoá",
+            "C. Thời điểm chuyển giao quyền sử dụng hàng hoá",
+            "D. Không phải các phương án trên",
+          ],
+          a: 1,
+          e: "",
+        },
+        {
+          q: "14. Một cơ sở kinh doanh xe máy bán hàng theo phương thức trả góp. Giá bán trả một lần chưa có thuế GTGT của xe Wave là 24 triệu đồng/chiếc. Giá bán trả góp chưa có thuế GTGT là 26 triệu đồng/chiếc, trong đó lãi trả góp là 2 triệu đồng. Trong tháng người mua trả góp lần 1 là 10 triệu đồng. Giá tính thuế GTGT của xe Wave nói trên là:",
+          o: [
+            "A. 7 triệu đồng",
+            "B. 24 triệu đồng",
+            "C. 26 triệu đồng",
+            "D. 10 triệu đồng",
+          ],
+          a: 1,
+          e: "",
+        },
+        {
+          q: "15. Hàng hóa, dịch vụ nào dưới đây không được áp dụng thuế suất thuế giá trị gia tăng 0%:",
+          o: [
+            "A. Gỗ xuất khẩu",
+            "B. Quặng sắt chưa qua chế biến xuất khẩu",
+            "C. Muối iốt xuất khẩu",
+            "D. Điều hòa nhiệt độ bán cho khu phi thuế quan",
+          ],
+          a: 1,
+          e: "",
+        },
+        {
+          q: "16. Trường hợp cơ sở kinh doanh nộp thuế GTGT theo phương pháp khấu trừ bán quần áo xuất hoá đơn GTGT chỉ ghi giá thanh toán, không ghi tách riêng giá chưa có thuế và thuế GTGT thì giá tính thuế GTGT là:",
+          o: [
+            "A. Giá thanh toán/(1+ thuế suất thuế GTGT)",
+            "B. Giá thanh toán ghi trên hoá đơn GTGT",
+            "C. Giá do cơ quan thuế ấn định",
+            "D. Không phải các phương án trên",
+          ],
+          a: 1,
+        },
+        {
+          q: "17. Doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ có hàng hoá xuất khẩu đã có tờ khai hàng hoá xuất khẩu có xác nhận của cơ quan Hải quan, hợp đồng ngoại thương và hóa đơn mua hàng hợp pháp nhưng không thanh toán qua ngân hàng thì:",
+          o: [
+            "A. Doanh nghiệp không phải tính thuế GTGT đầu ra nhưng không được khấu trừ thuế GTGT đầu vào mà tính vào chi phí.",
+            "B. Doanh nghiệp không phải tính thuế GTGT đầu ra, không được khấu trừ thuế GTGT đầu vào và cũng không được tính vào chi phí.",
+            "C. Doanh nghiệp phải tính thuế GTGT đầu ra như tiêu thụ nội địa và được khấu trừ thuế GTGT đầu vào.",
+            "D. Doanh nghiệp phải tính thuế GTGT đầu ra như tiêu thụ nội địa và không được khấu trừ thuế GTGT đầu vào.",
+          ],
+          a: 0,
+        },
+        {
+          q: "18. Cơ sở kinh doanh nộp thuế GTGT theo phương pháp khấu trừ thuế có hoạt động kinh doanh chế tác, mua, bán vàng, bạc, đá quý:",
+          o: [
+            "A. Hoạt động kinh doanh chế tác, mua, bán vàng, bạc, đá quý phải hạch toán riêng và kê khai nộp thuế GTGT theo phương pháp trực tiếp.",
+            "B. Hoạt động kinh doanh chế tác, mua, bán vàng, bạc, đá quý thuộc diện không chịu thuế GTGT.",
+            "C. Hoạt động kinh doanh chế tác, mua, bán vàng, bạc, đá quý thuộc diện chịu thuế GTGT theo phương pháp khấu trừ.",
+            "D. Không phải các phương án trên.",
+          ],
+          a: 0,
+        },
+        {
+          q: "19. Trường hợp hàng hoá, dịch vụ mua vào đồng thời dùng cho sản xuất kinh doanh hàng hoá, dịch vụ chịu thuế và không chịu thuế GTGT mà cơ sở không hạch toán riêng được phần dùng cho từng hoạt động thì khi đó số thuế GTGT đầu vào được khấu trừ xác định như sau:",
+          o: [
+            "A. Được khấu trừ toàn bộ số thuế GTGT đầu vào dùng cho cả hoạt động chịu thuế và không chịu thuế GTGT.",
+            "B. Được phân bố theo tỷ lệ doanh số của hàng hoá, dịch vụ chịu thuế GTGT so với tổng doanh số của hàng hoá, dịch vụ bán ra.",
+            "C. Được phân bổ theo tỷ lệ số lượng hàng hoá, dịch vụ chịu thuế GTGT sản xuất so với tổng số lượng hàng hoá, dịch vụ sản xuất.",
+            "D. Được phân bổ theo tỷ lệ số lượng hàng hoá, dịch vụ chịu thuế GTGT tiêu thụ so với tổng số lượng hàng hoá, dịch vụ tiêu thụ.",
+          ],
+          a: 1,
+        },
+        {
+          q: "20. Một doanh nghiệp sản xuất kinh doanh nộp thuế GTGT theo phương pháp khấu trừ trong tháng có số liệu sau: Nguyên liệu tồn kho đầu tháng trị giá chưa có thuế GTGT 15 triệu đồng. Mua của DN A giá chưa có thuế GTGT 30 triệu đồng (hóa đơn hợp pháp). Mua của DN B giá chưa có thuế GTGT 50 triệu đồng (hóa đơn không ghi địa chỉ). Mua của hộ kinh doanh trực tiếp 25 triệu đồng. Nguyên liệu tồn cuối tháng chưa thuế 10 triệu đồng. Thuế suất mua vào 10%. Thuế GTGT đầu vào được khấu trừ trong tháng của doanh nghiệp là:",
+          o: [
+            "A. 3 triệu đồng",
+            "B. 8 triệu đồng",
+            "C. 8,5 triệu đồng",
+            "D. 10,5 triệu đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "21. Doanh nghiệp A kinh doanh hàng hoá chịu thuế GTGT, mua hàng hoá X có hóa đơn hợp pháp là 30 triệu đồng (tiêu thụ 1/3). Mua hàng hoá Y hóa đơn chỉ ghi giá thanh toán 66 triệu đồng (thanh toán qua ngân hàng 55 triệu, còn lại tiền mặt, đã tiêu thụ hết). Thuế suất 10%. Thuế GTGT đầu vào doanh nghiệp được khấu trừ trong tháng là:",
+          o: ["A. 9", "B. 8", "C. 3", "D. 1"],
+          a: 2,
+        },
+        {
+          q: "22. Doanh nghiệp tiêu thụ 4.000 SP (giá chưa thuế 200.000 đ/SP), tiêu thụ 1.000 SP (giá thanh toán 220.000 đ/SP), xuất khẩu 2.000 SP (giá FOB 240.000 đ/SP), xuất cho cửa hàng trực thuộc 1.200 SP (tiêu thụ được 900 SP giá chưa thuế 200.000 đ/SP). Thuế suất 10%. Doanh nghiệp phải kê khai thuế GTGT đầu ra trong tháng là:",
+          o: [
+            "A. 118 triệu đồng",
+            "B. 120 triệu đồng",
+            "C. 126 triệu đồng",
+            "D. 168 triệu đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "23. Cơ sở nhận đại lý bán đúng giá cho công ty may mặc, tiêu thụ 1.000 SP giá chưa thuế 200.000 đ/SP (hoa hồng 5%). Nhận đại lý dịch vụ bưu điện doanh số chưa thuế 20 triệu đ (hoa hồng 10%). Tiêu thụ 300 bộ bàn ghế giá chưa thuế 700.000 đ/bộ. Thuế GTGT đầu vào được khấu trừ là 4.500.000 đồng. Thuế suất 10%. Số thuế GTGT mà cơ sở kinh doanh này phải nộp trong kỳ là:",
+          o: [
+            "A. 17,5 triệu đồng",
+            "B. 17,7 triệu đồng",
+            "C. 7,7 triệu đồng",
+            "D. 7,5 triệu đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "24. Nông trường có doanh thu bán chè mới qua sơ chế trong nước 100 triệu đồng, bán chè hộp trong nước chưa thuế 240 triệu đồng (thuế 10%), xuất khẩu chè sơ chế 60 triệu đồng. Thuế GTGT đầu vào phục vụ sản xuất kinh doanh là 30 triệu đồng. Thuế GTGT nông trường phải nộp liên quan đến hoạt động trong tháng là:",
+          o: [
+            "A. 4,5 triệu đồng",
+            "B. 2 triệu đồng",
+            "C. 1,5 triệu đồng",
+            "D. - 6 triệu đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "25. Doanh nghiệp tồn kho 300 SP A (80 SP có hóa đơn GTGT giá chưa thuế 50.000 đ/SP), mua 150 SP A giá chưa thuế 60.000 đ/SP, mua 50 SP B giá thanh toán trên hóa đơn bán hàng 2.200.000 đồng. Tiêu thụ hết với giá chưa thuế 65.000 đ/SP A và 45.000 đ/SP B. Thuế GTGT đầu vào khác được khấu trừ 1.300.000 đồng. Thuế suất 10%. Thuế GTGT doanh nghiệp phải nộp trong tháng là:",
+          o: [
+            "A. 575.000 đồng",
+            "B. 775.000 đồng",
+            "C. 950.000 đồng",
+            "D. 1.150.000 đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "26. Một doanh nghiệp có trụ sở chính ở Hà Nội tiêu thụ sản phẩm tại một hội chợ triển lãm ở Hải Phòng. Doanh nghiệp này không có cơ sở trực thuộc ở Hải Phòng. Tình hình tiêu dự hội chợ triển lãm. Doanh nghiệp đã tiêu thụ được tại hội chợ 200 sản phẩm với giá chưa có thuế GTGT 100.000 đồng/ sản phẩm. Thuế suất thuế GTGT của sản phẩm A 10%. Doanh nghiệp phải kê khai, tạm nộp thuế GTGT cho cơ quan thuế Hải Phòng với số tiền thuế GTGT là:",
+          o: [
+            "A. 2 triệu đồng",
+            "B. 600.000 đồng",
+            "C. 400.000 đồng",
+            "D. 0 đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "27. Một doanh nghiệp sản xuất thuốc lá nộp thuế GTGT theo phương pháp khấu trừ trong tháng có tình hình sau:\n- Tiêu thụ trong nước 2.000 cây thuốc lá.\n- Trực tiếp xuất khẩu 1.000 cây thuốc lá. Hàng hoá xuất khẩu có đủ hồ sơ theo quy định của pháp luật.\n- Bán cho công ty kinh doanh XNK để xuất khẩu theo hợp đồng kinh tế 3.000 cây.\n- Giao cho đại lý bán hàng bản đúng giá 1.500 cây, đại lý đã tiêu thụ được 500 cây. Khi giao doanh nghiệp sử dụng hoá đơn GTGT.\nKhuyến mại cho khách hàng theo quy định của pháp luật 100 cây. Số lượng thuốc lá doanh nghiệp phải tính thuế GTGT với thuế suất 10% trong tháng là:",
+          o: ["A. 7.600 cây", "B. 6.600 cây", "C. 6.500 cây", "D. 5.500 cây"],
+          a: 2,
+        },
+        {
+          q: "28. Một cơ sở sản xuất rượu trong tháng có số liệu sau:\n- Bán trong nước 3.000 lít với giá chưa có thuế GTGT 70.000 đ/lít.\n- Trực tiếp xuất khẩu ra nước ngoài 5.000 lít với giá FOB 80.000 đ/lít.\n- Mua nguyên liệu phục vụ cho sản xuất rượu với giá chưa có thuế GTGT 100 triệu đồng.\n- Thuế GTGT của các hàng hóa, dịch vụ mua ngoài khác được khấu trừ phát sinh trong tháng 8 triệu đồng.\nBiết rằng, doanh nghiệp có hóa đơn, chứng từ mua hàng hợp pháp; nộp thuế GTGT theo phương pháp khấu trừ. Thuế suất thuế GTGT của rượu, của nguyên liệu mua vào đều là 10%. Hàng hóa xuất khẩu có đủ các điều kiện để được khấu trừ và hoàn thuế GTGT đầu vào.\nThuế GTGT phải nộp của doanh nghiệp liên quan đến hoạt động sản xuất kinh doanh trong tháng là:",
+          o: [
+            "A. 51 triệu đồng",
+            "B. 43 triệu đồng",
+            "C. 11 triệu đồng",
+            "D. 3 triệu đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "29. Một doanh nghiệp trong tháng có tình hình sau:\n- Nhập khẩu lô hàng tiêu dùng, trị giá tính thuế nhập khẩu 1.600 triệu đồng. Trong tháng cơ sở đã tiêu thụ hết lô hàng này với giá chưa có thuế GTGT là 2.000 triệu đồng.\n- Mua 30.000 sản phẩm N với giá chưa có thuế GTGT 50.000 đ/sản phẩm.\n- Mua 10.000 sản phẩm N của một cơ sở nộp thuế GTGT theo phương pháp trực tiếp, trị giá lô hàng là 55 triệu đồng.\n- Tiêu thụ 30.000 sản phẩm N với giá chưa có thuế GTGT 60.000 ₫ sản phẩm.\n- Thuế GTGT của các chi phí mua ngoài khác được khấu trừ trong tháng 10 triệu đồng.\nBiết rằng: Thuế suất thuế nhập khẩu hàng tiêu dùng 20%; thuế suất thuế GTGT của hàng tiêu dùng, sản phẩm N là 10%. Doanh nghiệp đã nộp các loại thuế liên quan đến hàng nhập khẩu cho cơ quan Hải quan. Doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ. Hàng hoá, dịch vụ mua vào đều thanh toán qua ngân hàng và có hóa đơn hợp pháp.\nThuế GTGT doanh nghiệp phải nộp cho cơ quan quan đến hoạt động trong tháng là:",
+          o: [
+            "A. 38 triệu đồng",
+            "B. 28 triệu đồng",
+            "C. 55 triệu đồng",
+            "D. 60 triệu đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "30. Một doanh nghiệp trong tháng có tình hình sau:\n- Nhập khẩu 3.000 hộp bia với giá tính thuế nhập khẩu 4.000 đ/hộp. Trong tháng cơ sở đã tiêu thụ hết lô hàng này với giá chưa có thuế GTGT 20.000đ/hộp.\n- Nhập khẩu sản phẩm tiêu dùng, trị giá tính thuế nhập khẩu 100 triệu đồng. Trong tháng cơ sở đã bán hết lô hàng này với giá chưa có thuế GTGT là 160 triệu đồng.\n- Thuế GTGT của các chi phí mua ngoài khác được khấu trừ trong kỳ là 2 triệu đồng.\nBiết rằng: Thuế suất thuế nhập khẩu bia hộp 100%, thuế suất thuế nhập khẩu sản phẩm tiêu dùng 20%, thuế suất thuế TTĐB bia hộp 65%. Thuế suất thuế GTGT của các sản phẩm nói trên là 10%. Doanh nghiệp đã nộp các loại thuế liên quan đến hàng nhập khẩu cho cơ quan Hải quan. Doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ. Hàng hoá, dịch vụ mua vào đều thanh toán qua ngân hàng và có hóa đơn hợp pháp.\nThuế GTGT doanh nghiệp phải nộp cho cơ quan quan đến hoạt động trong tháng là:",
+          o: [
+            "A. 4.040.000 đồng",
+            "B. 4.044.000 đồng",
+            "C. 6.000.000 đồng",
+            "D. 22.000.000 đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "31. Một doanh nghiệp sản xuất thuốc lá điếu bán 100 cây thuốc lá cho doanh nghiệp kinh doanh xuất nhập khẩu để xuất khẩu theo hợp đồng. Số thuốc lá này của doanh nghiệp sản xuất phải:",
+          o: [
+            "A. Chịu thuế GTGT với thuế suất 10% và chịu thuế TTĐB.",
+            "B. Chịu thuế GTGT với thuế suất 10%; không chịu thuế TTĐB.",
+            "C. Chịu thuế GTGT với thuế suất 0%; không chịu thuế TTĐB.",
+            "D. Chịu thuế GTGT với thuế suất 0% và chịu thuế TTĐB.",
+          ],
+          a: 1,
+        },
+        {
+          q: "32. Một doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ trong tháng tính thuế có hoạt động sau:\n- Đưa gia công và đã nhận đủ 500 sản phẩm A gia công. Đơn giá gia công (chưa thuế GTGT, chưa thuế TTĐB): 35.000 đ/sản phẩm.\n- Tiêu thụ hết số sản phẩm nói trên, giá bán (chưa thuế GTGT): 50.000 ₫/sản phẩm, thuế suất thuế GTGT của sản phẩm A là 10%. Thuế GTGT của các hàng hoá, dịch vụ khác coi như bằng không. Tiền công gia công thanh toán qua ngân hàng và có hóa đơn hợp pháp.\nThuế GTGT doanh nghiệp phải nộp trong kỳ là:",
+          o: [
+            "A. 4.250.000 đồng",
+            "B. 2.500.000 đồng",
+            "C. 1.750.000 đồng",
+            "D. 750.000 đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "33. Một cơ sở bán hàng đại lý cho một công ty thương mại là nhà phân phối độc quyền thuốc lá cho một doanh nghiệp sản xuất, trong kỳ tính thuế có hoạt động sau:\n- Nhận 1.200 cây thuốc lá từ công ty thương mại với giá giao (chưa thuế GTGT) 72.500 đ/cây. Đại lý mới bán được 1.000 cây theo đúng giá giao. Hoa hồng đại lý (chưa thuế GTGT) 10% trên giá giao. Khi giao hàng cho đại lý, công ty thương mại sử dụng phiếu xuất kho hàng gửi bán đại lý. Cuối kỳ, công ty đã lập hoá đơn theo số lượng đại lý bán được.\n- Thuế suất thuế GTGT của thuốc lá và hoạt động đại lý: 10%. Cơ sở đại lý nộp thuế GTGT theo phương pháp khấu trừ. Giả sử thuế GTGT đầu vào của các hàng hoá, dịch vụ khác coi như bằng không.\nSố thuế GTGT cơ sở đại lý phải nộp trong kỳ tính thuế là:",
+          o: [
+            "A. 7.975.000 đồng",
+            "B. 7.250.000 đồng",
+            "C. 725.000 đồng",
+            "D. - 580.000 đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "34. Một công ty sản xuất thuốc lá trong kỳ tính thuế có hoạt động sau:\n- Giao 1.200 cây thuốc lá cho một cơ sở đại lý, giá giao (chưa thuế GTGT) 72.500 đ/cây. Trong kỳ đại lý mới bán được 1.000 cây theo đúng giá giao. Hoa hồng đại lý (chưa thuế GTGT) 10% trên giá giao. Công ty đã trả tiền hoa hồng cho đại lý theo số lượng đại lý bán được.\n- Thuế suất thuế GTGT của thuốc lá và hoạt động đại lý: 10%. Thuế GTGT đầu vào của các hàng hoá, dịch vụ khác coi như bằng không.\nSố thuế GTGT mà công ty thuốc lá phải nộp trong kỳ tính thuế là:",
+          o: [
+            "A. 8.700.000 ₫",
+            "B. 7.975.000 ₫",
+            "C. 7.830.000 ₫",
+            "D. 6.525.000 ₫",
+          ],
+          a: 3,
+        },
+        {
+          q: "35. Công ty thuốc lá Thăng Long trong kỳ tính thuế có các hoạt động sau:\n- Xuất khẩu 10.000 cây thuốc lá, giá FOB: 45.000 đồng/ cây (Hàng xuất khẩu có hợp đồng ngoại thương, có xác nhận thực xuất của hải quan nhưng không thực hiện thanh toán qua ngân hàng).\n- Tiêu thụ trong nước 12.500 cây thuốc lá, giá bán (chưa thuế GTGT): 60.000 đồng/cây. Thuế suất thuế GTGT của thuốc lá: 10%.\nThuế GTGT của vật tư, hàng hóa mua vào phục vụ sản xuất kinh doanh trong kỳ tập hợp trên hóa đơn hợp pháp là 12 triệu đồng, trong đó, 5 triệu đồng là thuế GTGT đầu vào của lô hàng xuất khẩu nói trên. Hàng hoá, dịch vụ mua vào đều thanh toán qua ngân hàng.\nThuế GTGT công ty phải nộp trong kỳ là:",
+          o: [
+            "A. 108.000.000 đồng",
+            "B. 68.000.000 đồng",
+            "C. 65.000.000 đồng",
+            "D. 63.000.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "36. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có hoạt động sau:\n- Nhận nhập khẩu uỷ thác cho công ty A một lô hàng tiêu dùng, trị giá tính thuế NK: 800.000.000 đồng. Hoa hồng uỷ thác (chưa thuế GTGT): 5% trên giá nhập.\n- Thuế suất thuế NK của mặt hàng tiêu dùng là 20%; thuế suất thuế GTGT của các hàng hóa và hoạt động liên quan là 10%.\n- Doanh nghiệp đã nộp các loại thuế ở khâu nhập khẩu. Thuế GTGT đầu vào của các hàng hoá, dịch vụ khác coi như bằng không.\nThuế GTGT doanh nghiệp phải nộp kê khai với cơ quan thuế là:",
+          o: [
+            "A. 96.000.000 đồng",
+            "B. 92.000.000 đồng",
+            "C. 4.000.000 đồng",
+            "D. - 92.000.000 đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "37. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu vải từ một công ty nước ngoài để gia công quần áo xuất khẩu cho công ty này. Trị giá tính thuế nhập khẩu của vải: 240.000.000 đồng. Từ số vải trên, doanh nghiệp gia công được 10.000 bộ quần áo. Đơn giá gia công: 50.000 đ/bộ.\n- Đến thời hạn giao hàng, doanh nghiệp đã giao trả 8.000 bộ quần áo. Số quần áo còn lại do không đảm bảo chất lượng được tiêu thụ trong nước, giá bán (chưa thuế GTGT): 160.000 đ/bộ.\nThuế suất thuế NK của vải: 20%, thuế GTGT của vải, quần áo và hoạt động gia công là 10%. Doanh nghiệp đã nộp các loại thuế ở khâu nhập khẩu trước thời điểm tiêu thụ quần áo trong nước. Hàng hoá nhập khẩu thanh toán bằng L/C.\nThuế GTGT doanh nghiệp phải nộp kê khai với cơ quan thuế là:",
+          o: [
+            "A. 72.000.000 đồng",
+            "B. 43.200.000 đồng",
+            "C. 26.240.000 đồng",
+            "D. 32.000.000 đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "38. Cơ sở kinh doanh làm đại lý dịch vụ bưu điện theo đúng giá quy định của cơ sở giao đại lý, hưởng hoa hồng:",
+          o: [
+            "A. Phải kê khai nộp thuế GTGT đối với dịch vụ bán đại lý và doanh thu hoa hồng được hưởng.",
+            "B. Phải kê khai, nộp thuế GTGT đối với dịch vụ bán đại lý và không phải kê khai, nộp thuế đối với doanh thu hoa hồng được hưởng.",
+            "C. Không phải kê khai, nộp thuế GTGT đối với dịch vụ bán đại lý và doanh thu hoa hồng được hưởng.",
+            "D. Không phải kê khai, nộp thuế GTGT đối với dịch vụ bán đại lý nhưng phải kê khai, nộp thuế đối với doanh thu hoa hồng được hưởng.",
+          ],
+          a: 3,
+        },
+        {
+          q: "39. Các cơ sở kinh doanh xây dựng thực hiện xây dựng các công trình vãng lai ngoại tỉnh mà không thành lập đơn vị trực thuộc tại địa phương cấp tỉnh khác nơi người nộp thuế có trụ sở chính thì:",
+          o: [
+            "A. Phải kê khai doanh thu và tạm nộp thuế GTGT tại địa phương nơi xây dựng công trình theo tỷ lệ 1% trên giá thanh toán công trình chưa có thuế GTGT.",
+            "B. Phải kê khai doanh thu và tạm nộp thuế GTGT tại địa phương nơi xây dựng công trình theo tỷ lệ 2% trên giá thanh toán công trình chưa có thuế GTGT.",
+            "C. Phải kê khai doanh thu và tạm nộp thuế GTGT tại địa phương nơi xây dựng công trình theo tỷ lệ 2% trên giá thanh toán công trình chưa có thuế GTGT đối với những công trình có giá trị đã bao gồm thuế GTGT từ 1 tỷ đồng trở lên.",
+            "D. Không phải kê khai và không phải nộp thuế cho địa phương nơi xây dựng công trình",
+          ],
+          a: 1,
+        },
+        {
+          q: "40. Một doanh nghiệp bán hàng vãng lai khác tỉnh, thành phố trực thuộc trung ương mà không thành lập cơ sở trực thuộc và những hàng hoá này chịu thuế GTGT với thuế suất 10%:",
+          o: [
+            "A. Doanh nghiệp không phải kê khai, nộp thuế GTGT nơi phát sinh doanh thu, thuế GTGT do doanh nghiệp kê khai và nộp tập trung tại nơi đóng trụ sở chính.",
+            "B. Doanh nghiệp phải kê khai, tạm nộp thuế GTGT tại nơi phát sinh doanh thu theo tỷ lệ 2% trên doanh thu chưa có thuế GTGT và kê khai, nộp thuế chính thức tại nơi đóng trụ sở chính.",
+            "C. Doanh nghiệp phải kê khai, tạm nộp thuế GTGT tại nơi phát sinh doanh thu theo tỷ lệ 2% trên doanh thu chưa có thuế GTGT và kê khai, nộp thuế chính thức tại nơi đóng trụ sở chính đối với những trường hợp giá trị hàng hóa bán ra theo giá đã có thuế GTGT từ 1 tỷ đồng trở lên.",
+            "D. Doanh nghiệp phải kê khai, nộp thuế GTGT tại nơi phát sinh doanh thu theo phương pháp khấu trừ.",
+          ],
+          a: 3,
+        },
+        {
+          q: "41. Bên nhận gia công hàng hóa thuộc diện chịu thuế TTĐB phải kê khai, nộp thuế TTĐB tại thời điểm:",
+          o: [
+            "A. Cơ sở đưa gia công thanh toán tiền công gia công",
+            "B. Cơ sở đưa gia công bán hàng",
+            "C. Cơ sở nhận gia công trả hàng",
+            "D. Cơ sở nhận gia công có sản phẩm tương đương bán ra",
+          ],
+          a: 3,
+        },
+        {
+          q: "42. Cơ sở sản xuất khi giao hàng thuộc diện chịu thuế TTĐB cho đại lý phải sử dụng:",
+          o: [
+            "A. Hoá đơn giá trị gia tăng",
+            "B. Phiếu xuất kho kiêm vận chuyển nội bộ",
+            "C. Phiếu xuất kho hàng gửi bán đại lý",
+            "D. Được lựa chọn hóa đơn giá trị gia tăng hoặc phiếu xuất kho hàng gửi bán đại lý và đăng ký trước với cơ quan thuế",
+          ],
+          a: 3,
+        },
+        {
+          q: "43. Doanh nghiệp sản xuất thuốc lá trực tiếp xuất khẩu thuốc lá điếu và thỏa mãn đầy đủ các điều kiện theo quy định. Số thuốc lá này phải:",
+          o: [
+            "A. Chịu thuế GTGT 0% và chịu thuế TTĐB 0%",
+            "B. Chịu thuế GTGT 0%; không chịu thuế TTĐB",
+            "C. Chịu thuế GTGT, chịu thuế TTĐB",
+            "D. Không chịu thuế GTGT, không chịu thuế TTĐB",
+          ],
+          a: 1,
+        },
+        {
+          q: "44. Hàng chịu thuế TTĐB do cơ sở sản xuất bán cho cơ sở kinh doanh xuất khẩu để xuất khẩu theo hợp đồng kinh tế (có đủ hồ sơ theo quy định của pháp luật):",
+          o: [
+            "A. Được áp dụng thuế suất thuế GTGT 0% và không chịu thuế TTĐB",
+            "B. Được áp dụng thuế suất thuế GTGT 0% nhưng phải chịu thuế TTĐB",
+            "C. Không được áp dụng thuế suất thuế GTGT 0% và không chịu thuế TTĐB",
+            "D. Không được áp dụng thuế suất thuế GTGT 0% và phải chịu thuế TTĐB",
+          ],
+          a: 2,
+        },
+        {
+          q: "45. Công ty X có hoạt động lắp ráp ô tô trong nước. Một số doanh nghiệp trong khu chế xuất mua xe 4 chỗ ngồi của công ty. Công ty X sẽ:",
+          o: [
+            "A. Được áp dụng thuế suất thuế GTGT 0% và không phải tính thuế TTĐB",
+            "B. Được áp dụng thuế suất thuế GTGT 0% và phải tính thuế TTĐB",
+            "C. Không được áp dụng thuế suất thuế GTGT 0% và không phải tính thuế TTĐB",
+            "D. Không được áp dụng thuế suất thuế GTGT 0% và phải tính thuế TTĐB",
+          ],
+          a: 1,
+        },
+        {
+          q: "46. Trường hợp nào sau đây cơ sở trong nước sản xuất hàng hóa chịu thuế TTĐB được khấu trừ thuế TTĐB đối với nguyên liệu:",
+          o: [
+            "A. Sản xuất ra nguyên liệu chịu thuế TTĐB rồi sử dụng để sản xuất hàng hóa chịu thuế TTĐB tiêu thụ trong kỳ",
+            "B. Mua nguyên liệu loại thuộc diện chịu thuế TTĐB của cá nhân kinh doanh để sản xuất hàng hóa chịu thuế TTĐB tiêu thụ trong kỳ",
+            "C. Mua nguyên liệu chịu thuế TTĐB từ cơ sở sản xuất khác có hóa đơn GTGT để sản xuất hàng hóa chịu thuế TTĐB tiêu thụ trong kỳ",
+            "D. Mua nguyên liệu từ cơ sở kinh doanh thương mại để sản xuất hàng hóa chịu thuế TTĐB tiêu thụ trong kỳ",
+          ],
+          a: 2,
+        },
+        {
+          q: "47. Nguyên tắc khấu trừ thuế TTĐB của nguyên liệu sử dụng để sản xuất hàng hóa thuộc diện chịu thuế TTĐB phải nộp ở khâu sản xuất:",
+          o: [
+            "A. Khấu trừ thuế TTĐB của toàn bộ nguyên liệu mua vào",
+            "B. Khấu trừ tương ứng với số nguyên liệu để sản xuất ra số lượng sản phẩm tiêu thụ",
+            "C. Khấu trừ tương ứng với số nguyên liệu để sản xuất ra lượng sản phẩm sản xuất trong kỳ",
+            "D. Khấu trừ đúng bằng số thuế GTGT đầu vào phát sinh trong kỳ",
+          ],
+          a: 1,
+        },
+        {
+          q: "48. Một doanh nghiệp sản xuất thuốc lá trong kỳ tính thuế có tài liệu sau:\n- Trả hàng gia công 2.000 cây thuốc lá, đơn giá gia công (chưa có thuế GTGT, chưa có thuế TTĐB): 43.750 đ/cây.\n- Sản xuất và tiêu thụ trong nước 3.000 cây thuốc lá, giá bán (chưa có thuế GTGT): 87.500 đ/cây.\nThuế suất thuế TTĐB của thuốc lá: 75%. Thuốc lá gia công cùng loại với thuốc lá doanh nghiệp sản xuất. Giá làm căn cứ tính thuế TTĐB trên hợp đồng gia công là giá bán của mặt hàng cùng loại ở cơ sở nhận gia công.\nThuế TTĐB doanh nghiệp phải nộp trong kỳ là:",
+          o: [
+            "A. 112.500.000 đồng",
+            "B. 150.000.000 đồng",
+            "C. 187.500.000 đồng",
+            "D. 126.750.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "49. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\nMua 12.000 cây thuốc lá của một cơ sở sản xuất để xuất khẩu theo hợp đồng đã ký kết. Giá mua (chưa có thuế GTGT): 90.000 đ/cây.\n- Xuất khẩu 8.000 cây thuốc lá, giá FOB: 120.000 ₫/cây. Tiêu thụ trong nước 2.000 cây, giá bán (chưa thuế GTGT): 175.000 đ/cây.\n- Hàng xuất khẩu có đủ hồ sơ theo quy định.\n- Thuế suất thuế TTĐB của thuốc lá: 75%.\nThuế TTĐB doanh nghiệp phải nộp trong kỳ là:",
+          o: [
+            "A. 0 đồng",
+            "B. 75.000.000 đồng",
+            "C. 300.000.000 đồng",
+            "D. 150.000.000 đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "50. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu ủy thác 2.000 chai rượu, giá bán tại cửa khẩu xuất: 500.000 đ/chai, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên cho cả lô hàng: 200.000.000 đ, hoa hồng ủy thác (chưa thuế GTGT): 10% trên giá nhập.\nTrong tháng, doanh nghiệp đã bán ra trong nước 1.800 chai với giá bán chưa thuế GTGT 3.300.000 ₫/chai.\n- Thuế suất thuế NK rượu: 150%, thuế suất thuế TTĐB rượu: 65%\n- Chi phí khác của rượu tính đến cửa khẩu nhập đầu tiên bằng 0. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế TTĐB doanh nghiệp phải nộp tại khâu tiêu thụ nội địa khai với cơ quan thuế là:",
+          o: [
+            "A. 2.340.000.000 đồng",
+            "B. 585.750.000 đồng",
+            "C. 390.000.000 đồng",
+            "D. 877.500.000 đồng",
+          ],
+          a: 1,
+        },
 
-        { key: "Appointment", val: "/ə'pointment/ (n) : Cuộc hẹn" },
-        { key: "Attract", val: "/ə'trækt/ (v): Thu hút" },
-        { key: "Aboard", val: "/ə'bɔ:rd/ (adv): Trên tàu, thuyền, máy bay" },
-        { key: "Acquisition", val: "/ækwI'zın/ (n): Việc mua lại, thôn tính" },
-        { key: "Accessible", val: "/ək'sesəbl/ (adj): Có thể tiếp cận" },
-        { key: "Variety", val: "/və'rarəti/ (n): Đa dạng" },
         {
-          key: "Quality control",
-          val: "/'kwa:ləti//kən'troʊl/ (N) : Kiểm tra chất lượng",
-        },
-        { key: "Construction", val: "/kən'stroksn/ (n) : Sự xây dựng" },
-        { key: "Obvious", val: "/'a:bvies/ (adj): Rõ ràng, hiển nhiên" },
-        { key: "Fine", val: "/fain/ (n): Tiền phạt" },
-        { key: "Asset", val: "/'æset/ (n): Tài sản" },
-        { key: "Conduct", val: "/kən'dakt/ (v) : Thực hiện, tiến hành" },
-        { key: "Baggage", val: "/'bægīdz/ (n): Hành lý" },
-        { key: "Immediately", val: "/r'mi:diətli/ (adv) : Ngay lập tức" },
-        {
-          key: "Observance",
-          val: "/əbzə:rvəns/ (n) : Sự tuân theo, sự thi hành",
-        },
-        { key: "Obsolete", val: "/a:bsə'li:t/ (adj) : Cổ xưa, lỗi thời" },
-        { key: "Occupation", val: "/a:kju'per n/ (n): Nghề nghiệp" },
-        { key: "Effort", val: "/'efǝrt/ (n) : Nỗ lực" },
-        { key: "Except", val: "/ık'sept/ (prep): Ngoại trừ" },
-        { key: "Across", val: "/ə'kra:s/ (prep): Qua, Ngang qua" },
-        { key: "Occupant", val: "/'a:kəpənt/ (n) : Người sở hữu, chiếm giữ" },
-        { key: "Accountant", val: "/ə'kaʊntənt/ (n): Kế toán viên" },
-        {
-          key: "Board meeting",
-          val: "/bo:rd//'mi:tın/ (n) : Hội nghị ban giám đốc",
-        },
-        { key: "Development", val: "/dī'veləpmənt/ (n) : Sự phát triển" },
-        { key: "Occupy", val: "/'a:kjupar/ (v) : Chiếm đóng, giữ chỗ" },
-        { key: "Accompany", val: "/ə'kʌmpəni/ (v): Kèm theo" },
-        { key: "Accrue", val: "/ə'kru:/ (v) : Tích lũy, dồn lại" },
-        { key: "Additional", val: "/ə'dışənl/ (adj): thêm" },
-        { key: "Advice", val: "/əd'vais/ (n) : Lời khuyên" },
-        { key: "Advise", val: "/əd'vaiz/ (v): Khuyên" },
-        { key: "Affect", val: "/ə'fekt/ (v): Ảnh hưởng, tác động" },
-        {
-          key: "Agreement",
-          val: "/ə'gri:mənt/ (n) : Sự thỏa thuận, sự đồng ý",
-        },
-        { key: "Amusement", val: "/ə'mju:zmənt/ (n) : Sự vui chơi, giải trí" },
-        { key: "Apply", val: "/ə'plaı/ (v) : Xin, thỉnh cầu, Áp dụng" },
-        { key: "Appraisal", val: "/ə'preızl/ (n): Sự đánh giá, định giá" },
-        { key: "Appreciate", val: "/ə'pri:fiert/ (v): Đánh giá cao, cảm kích" },
-        { key: "Bankrupt", val: "/'bænkropt/ (n): Sự phá sản, Sự vỡ nợ" },
-        { key: "Banquet", val: "/'bænkwit/ (n): Bữa tiệc lớn" },
-        { key: "Book", val: "/bok/ (v): Đặt chỗ" },
-        {
-          key: "Capacity",
-          val: "/kə'pæsəti/ (n): Năng suất, sức chứa, dung tích",
+          q: "51. Hàng hóa nào sau đây thuộc diện chịu thuế nhập khẩu:",
+          o: [
+            "A. Hàng từ khu chế xuất bán vào thị trường nội địa",
+            "B. Hàng từ khu chế xuất này bán sang khu chế xuất khác",
+            "C. Hàng nhập khẩu từ nước ngoài vào kho bảo thuế",
+            "D. Hàng nhập khẩu từ nước ngoài vào khu chế xuất",
+          ],
+          a: 0,
         },
         {
-          key: "Certificate",
-          val: "/sər'tıfıkət/ (n): Giấy chứng nhận, bằng cấp",
-        },
-        { key: "Cognizant", val: "/'ka:gnızənt/ (adj): Hiểu biết, Biết" },
-        { key: "Concentrate", val: "/'ka:nsntrert/ (v): Tập trung" },
-        { key: "Concerning", val: "/kən's3:rnın/ (prep) : Về, liên quan đến" },
-        { key: "Communication", val: "/kə,mju:nı'keın/ (n): Sự giao tiếp" },
-        { key: "Reimburse", val: "/ri:zm'b3:rs/ (v): Trả lại, bồi hoàn" },
-        { key: "Community", val: "/kə'myunǝti/ (n): cộng đồng" },
-        { key: "Figure", val: "/'fıgyər/ (n) : doanh số, con số, nhân vật" },
-        { key: "Confidence", val: "/'kanfədəns/ (n): sự tự tin, lòng tin" },
-        { key: "Dividends", val: "/'dıvə,dend/ (n) : cổ tức" },
-        { key: "Equally", val: "/'ikwəli/ (adv) : tương đương, công bằng" },
-        { key: "Equipment", val: "/1'kwipment/ (n): thiết bị" },
-        { key: "Exhibition", val: "/eksr'bı∫n/ (n): triển lãm, hội chợ" },
-        {
-          key: "Facilitate",
-          val: "/fə'sılıtext/ (v) : tạo điều kiện thuận lợi",
-        },
-        { key: "Consider", val: "/kən'sıdər/ (v): xem xét, cân nhắc" },
-        { key: "Faculty", val: "/'fæklti/ (n): khoa, ngành" },
-        { key: "Prescription", val: "/pri'skripsn/ (n) sự kê đơn" },
-        { key: "Fringe benefit", val: "(n) : phúc lợi phụ" },
-        { key: "Factor", val: "/'fæktər/ (n) : nhân tố" },
-        { key: "Lower", val: "/'loʊər/ (v) : cắt giảm, hạ thấp" },
-        { key: "Fill out", val: "(v): điền vào, hoàn thành" },
-        { key: "Minimum", val: "/'mınıməm/ (n): tối thiểu" },
-        { key: "Monopoly", val: "/mə'na:pəli/ (n): độc quyền" },
-        { key: "Participate", val: "/pa:r'tısıpert/ (v): tham gia" },
-        { key: "Payable", val: "/'perəbl/ (adj) : có thể trả, phải trả" },
-        { key: "Pay increase", val: "(n) sự tăng lương" },
-        { key: "Present", val: "/pri'zent/ (v) : giới thiệu, trình bày" },
-        {
-          key: "Inauguration",
-          val: "/1,no:gjǝ'reın/ (n): sự (lễ) tấn phong, bổ nhiệm",
-        },
-        { key: "Vacancy", val: "/'verkənsi/(n): vị trí còn trống" },
-        { key: "Renovate", val: "/'renǝvert/ (v): cải tạo" },
-        { key: "Vacation", val: "(n): kỳ nghỉ" },
-        { key: "Attire", val: "/ə'taıər/ (n): trang phục" },
-        { key: "Go over", val: "(v): xem xét, kiểm tra" },
-        { key: "Neutrality", val: "/nu:'trælǝti/ (n): tính trung lập" },
-        { key: "Balance", val: "/'bæləns/ (n) : sự cân bằng, số dư" },
-        { key: "Complex", val: "(n) khu phức hợp / (adj) phức tạp" },
-        { key: "Invoice", val: "/'Invɔɪs/ (n) : hóa đơn" },
-        { key: "Compile", val: "/kəm'paıl/ (v): biên soạn" },
-        { key: "Complain", val: "/kəm'pleın/ (v): phàn nàn" },
-        { key: "Recover", val: "/rr'kʌvər/ (v) : hồi phục, khôi phục" },
-        { key: "Vulnerable", val: "/'valnərəbl/ (adj): dễ bị tổn thương" },
-        { key: "Urgent", val: "/'ərdzənt/ (adj) : khẩn cấp, cấp thiết" },
-        { key: "Unemployment", val: "/ʌnım'ploımənt/ (n): thất nghiệp" },
-        { key: "Temporarily", val: "/tempə'rerǝli/ (adv): tạm thời" },
-        { key: "Temporary", val: "/'tempereri/ (adj): tạm thời" },
-        { key: "Negotiation", val: "/ne,goʊʃi'eɪʃn/ (n) : sự đàm phán" },
-        {
-          key: "Promotion",
-          val: "/prǝ'moʊ∫n/ (n) : sự thăng chức, khuyến mãi",
-        },
-        { key: "Inspection", val: "/In'spek∫n/ (n): sự thanh tra" },
-        { key: "Discount ticket", val: "(n) : vé giảm giá" },
-        { key: "Responsibility", val: "/rı,spansə'bılǝtj/ (n): trách nhiệm" },
-        { key: "Prior to", val: "/'praıǝr tu:/ (prep): trước" },
-        { key: "Various", val: "/'væriǝs/ (adj): Đa dạng" },
-        { key: "Stair", val: "/ster/ (n): Cầu thang" },
-        { key: "Exceed", val: "/ık'si:d/ (v) : Vượt quá" },
-        { key: "Brochure", val: "/broʊ'ʃʊr/ (n): Cuốn sách nhỏ, tờ rơi" },
-        { key: "Tenant", val: "/'tenənt/ (n): Người thuê" },
-        { key: "Wane", val: "/wein/ (v): suy yếu" },
-        { key: "Lucrative", val: "/'lu:krətıv/ (adj) : có lợi, sinh lợi" },
-        { key: "Expensive", val: "/ık'spensIv/ (Adj) : đắt" },
-        { key: "Accumulate", val: "/ə'kju:mjǝlert/ (v): Tích lũy" },
-        { key: "Wait for", val: "/wert fo:r/ (v) : đợi" },
-        { key: "Warehouse", val: "/'werhaos/ (N): nhà kho" },
-        { key: "Volunteer", val: "/va:lən'tır/ (N): người tình nguyện" },
-        { key: "Tentative", val: "/'tentǝtıv/ (adj): Tạm thời" },
-        { key: "Terminal", val: "/'t3:rmınl/ (n) : ga cuối, nhà đón khách" },
-        { key: "Install", val: "/ın'sto:l/ (v) : Cài đặt, lắp đặt" },
-        { key: "Shareholder", val: "/'ʃerhoʊldər/ (n) : Cổ đông" },
-        { key: "Transmit", val: "/træns'mit/ (v): Truyền, phát" },
-        { key: "Transportation", val: "/trænspɔ:r'tern/ (n) sự vận chuyển" },
-        { key: "Unanimous", val: "/ju'nænıməs/ (adj): Nhất trí, đồng lòng" },
-        { key: "Resume", val: "/rr'zu:m/ (v) : Tiếp tục" },
-        { key: "Extend", val: "/ık'stend/ (v): Mở rộng, gia hạn" },
-        { key: "Retirement", val: "/rı'taıərmənt/ (N) : Sự nghỉ hưu" },
-        { key: "Stack", val: "/stæk/ (v): Chất đống" },
-        { key: "Return", val: "/r1't3:rn/ (n): Lợi nhuận / sự trở lại" },
-        { key: "Reveal", val: "/rr'vi:l/ (v): Tiết lộ" },
-        { key: "Revenue", val: "/'revǝnu:/ (N): doanh thu" },
-        { key: "Review", val: "/rr'vju:/ (V): Xem xét, đánh giá" },
-        { key: "Revise", val: "/rr'vaız/ (v) : Chỉnh sửa" },
-        { key: "Reserved", val: "/rr'z3:rvd/ (adj): Dành riêng, kín đáo" },
-        { key: "Reservoir", val: "/'rezərvwa:r/ (n) : Hồ chứa" },
-        {
-          key: "Overtime",
-          val: "/'oʊvərtaım/ (adv), (adj): Quá giờ, ngoài giờ",
+          q: "52. Hàng hóa nào sau đây không chịu thuế xuất khẩu, thuế nhập khẩu:",
+          o: [
+            "A. Phần dầu thô dùng để trả thuế tài nguyên cho Nhà nước khi xuất khẩu",
+            "B. Nguyên liệu, vật tư nhập khẩu từ cơ sở đưa gia công để gia công hàng xuất khẩu",
+            "C. Hàng mẫu nhập khẩu từ cơ sở đưa gia công để làm mẫu gia công hàng xuất khẩu",
+            "D. Nguyên liệu, vật tư nhập khẩu để sản xuất hàng xuất khâu",
+          ],
+          a: 0,
         },
         {
-          key: "Overwhelmingly",
-          val: "/oʊvər'welmıŋli/ (Adv): Tràn ngập, áp đảo",
-        },
-        { key: "Insist", val: "/In'sIst/ (v): Khăng khăng" },
-        { key: "Impose", val: "/Im'pooz/ (v): Đánh thuế, áp đặt" },
-        { key: "Inspect", val: "/In'spekt/ (v) : Điều tra, kiểm tra" },
-        { key: "Reference", val: "/'refrəns/ (N): sự tham khảo" },
-        { key: "Installment", val: "/In'sto:lmənt/ (n) : sự trả góp" },
-        { key: "Experiment", val: "/ık'speriment/ (n): Thí nghiệm" },
-        { key: "Extensive", val: "/ık'stensIv/ (adj): Rộng rãi, bao quát" },
-        { key: "Extinction", val: "/ık'stınkʃn/ (n) : Sự tuyệt chủng" },
-        { key: "Accomplish", val: "/ə'ka:mplıf/ (v): Hoàn thành, đạt tới" },
-        {
-          key: "Account for",
-          val: "/ə'kaʊnt fɔːr/ (V): chiếm (tỷ lệ), giải thích",
-        },
-        { key: "Account number", val: "(N) : Số tài khoản" },
-        { key: "Manufacture", val: "/,mænju'fæktfər/ (v) : Sản xuất" },
-        { key: "Attribute", val: "/ə'tribju:t/ (V): Quy cho, cho là" },
-        { key: "Imperative", val: "/ım'perǝtıv/ (Adj) : Cấp bách, bắt buộc" },
-        { key: "Attached", val: "/ə'tætſt/ (Adj): Đính kèm" },
-        { key: "Attempt", val: "/ə'tempt/ (V): Nỗ lực, cố gắng" },
-        { key: "Attend", val: "/ə'tend/ (v) : Tham dự" },
-        { key: "Relative", val: "/'relativ/ (N) : người thân" },
-        {
-          key: "Repeatedly",
-          val: "/rr'pi:tıdli/ (Adv): Lặp đi lặp lại nhiều lần",
-        },
-        { key: "Accounting", val: "/ə'kaʊntın/ (N): Kế toán" },
-        { key: "Absenteeism", val: "/æbsən'ti:ızəm/ (n) : Sự hay vắng mặt" },
-        { key: "Absolute", val: "/'æbsəlu:t/ (Adj) : Hoàn toàn, Tuyệt đối" },
-        { key: "Obligation", val: "/a:blr'gerſn/ (n) : sự bắt buộc, nghĩa vụ" },
-        {
-          key: "Incredible",
-          val: "/ın'kredǝbl/ (Adj): Lạ thường, Không thể tin được",
-        },
-        { key: "Incur", val: "/In'k3:r/ (v): Xảy ra, gánh chịu" },
-        { key: "Offend", val: "/ə'fend/ (v): Làm khó chịu, bực mình" },
-        { key: "Broaden", val: "/'bro:dn/ (V) : Mở rộng" },
-        { key: "Budget", val: "/'badzīt/ (N): Ngân sách" },
-        { key: "Management", val: "/'mænıdzmənt/ (N): Ban quản lý" },
-        { key: "Aptitude", val: "/'æptītu:d/ (n): Năng lực, năng khiếu" },
-        {
-          key: "Arbitration",
-          val: "/ˌɑːrbrɪ'treɪʃn/ (N): Trọng tài, Sự phân xử",
-        },
-        { key: "Mandatory", val: "/'mændətɔ:ri/ (Adj): Bắt buộc" },
-        { key: "Innovative", val: "/'ınǝvertIV/ (Adj) : Sáng tạo" },
-        { key: "Automatically", val: "/ˌɔːtə'mætıkli/ (Adv) : Tự động" },
-        { key: "Outbreak", val: "/'autbreik/ (N) Sự bùng nổ" },
-        { key: "Out of town", val: "(Phrase): Đi vắng, ngoài thị trấn" },
-        { key: "Insecure", val: "/ınsı'kjor/ (adj): Không an toàn, bất an" },
-        { key: "Phase", val: "/ferz/ (N) Giai đoạn" },
-        { key: "Recall", val: "/rīko:l/ (n) : sự thu hồi, triệu tập" },
-        { key: "Reception", val: "/rr'sep n/ (N) Sự đón tiếp, quầy tiếp tân" },
-        { key: "Insufficient", val: "/Insǝ'fIsnt/ (Adj) : Không đủ, thiếu" },
-        { key: "Insulation", val: "/ınsǝ'lerſn/ (N): Sự cách nhiệt/cách âm" },
-        { key: "Photography", val: "/fǝ'ta:grəfi/ (N): Nhiếp ảnh" },
-        { key: "Due", val: "/du:/ (Adj): Đến hạn, đến kỳ" },
-        { key: "Activity", val: "/æk'tıvəti/ (n): Hoạt động" },
-        { key: "Dress code", val: "(N): Quy định trang phục" },
-        { key: "Duplicate", val: "/'du:plikert/ (N): Bản sao / (v) Sao chép" },
-        { key: "Duty", val: "/'du:ti/ (n): Trách nhiệm, nhiệm vụ" },
-        {
-          key: "Extraordinary",
-          val: "/ık'strɔ:rdəneri/ (Adj ) : Lạ, Bất thường",
-        },
-        { key: "Extract", val: "/'ekstrækt/ (V): Trích, Chiết xuất" },
-        { key: "Favorite", val: "/'fervərıt/ (Adj): Ưa thích" },
-        { key: "Draw", val: "/dro:/ (v): Vẽ, thu hút, lôi kéo" },
-        {
-          key: "Authority",
-          val: "/ə'θα:rəti / (n) : Chuyên gia, nhà chức trách",
-        },
-        { key: "Authorized", val: "/'ɔːθəraɪzd/ (Adj): Được ủy quyền" },
-        { key: "Adequate", val: "/'ædıkwət/ (Adj): Đủ, thỏa đáng" },
-        { key: "Drawback", val: "/'dro:bæk/ (n): Nhược điểm, hạn chế" },
-        { key: "Intervene", val: "/Inter'vi:n/ (v): Can thiệp" },
-        { key: "Abandon", val: "/ə'bændən/ (V) : Từ bỏ, bỏ rơi" },
-        { key: "Adopt", val: "/ə'da:pt/ (v): Thông qua, nhận nuôi" },
-        { key: "Disassemble", val: "/disə'sembl/ (v): Tháo rời" },
-        { key: "Feature", val: "/'fi:tfər/ (v): Có tính năng, làm nổi bật" },
-        { key: "Dispose of", val: "/dr'spoʊz əv/ (v): Vứt bỏ, giải quyết" },
-        { key: "Following", val: "/'fa:loʊɪŋ/ (prep): Sau, tiếp theo" },
-        { key: "Direction", val: "/dr'rekʃn/ (N) : Chiều, phương hướng" },
-        { key: "Itemize", val: "/'artəmaız/ (v): Liệt kê từng khoản" },
-        { key: "Delay", val: "/dr'ler/ (v): trì hoãn" },
-        { key: "Convey", val: "/kən'ver/ (v): Truyền đạt, vận chuyển" },
-        { key: "Discard", val: "/dıs'ka:rd/ (v): Loại bỏ, vứt bỏ" },
-        { key: "Delegate", val: "/'delıgət/ (n) Đại biểu / (v) Ủy quyền" },
-        { key: "Call for", val: "(v): Yêu cầu, cần" },
-        { key: "Delete", val: "/dr'li:t/ (v) Xóa" },
-        { key: "Demand", val: "/dı'mænd/ (n), (v): Nhu cầu, yêu cầu" },
-        { key: "Cook", val: "/kok/ (n): Người nấu ăn, đầu bếp" },
-        { key: "Coworker", val: "/'koʊwɜːrkər/ (n) : Đồng nghiệp" },
-        { key: "Dedication", val: "/dedr'kerſn/ (n): Sự cống hiến" },
-        { key: "Adjourn", val: "/ə'd33:rn/ (v): Hoãn lại (cuộc họp)" },
-        { key: "Calculator", val: "/'kælkjulertər/ (n): Máy tính" },
-        { key: "Adjust", val: "/ə'dzʌst/ (v): Điều chỉnh" },
-        { key: "Fasten", val: "/'fæsn/ (v) : Buộc chặt, thắt (dây an toàn)" },
-        { key: "Midterm", val: "/mıd't3:rm/ (n): Giữa kỳ" },
-        {
-          key: "Mileage",
-          val: "/'maılıd3/ (n): Tổng số dặm đã đi, mức tiêu thụ nhiên liệu",
+          q: "53. Hàng hóa nào sau đây thuộc diện không chịu thuế XNK:",
+          o: [
+            "A. Hàng viện trợ nhân đạo",
+            "B. Hàng viện trợ không hoàn lại",
+            "C. Hàng từ khu chế xuất xuất khẩu ra nước ngoài",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
         },
         {
-          key: "Administration",
-          val: "/əd,mını'streın/ (n): sự quản lý, chính quyền",
-        },
-        { key: "Sample", val: "/'sæmpl/ (n) Mẫu vật / (v) Dùng thử" },
-        { key: "Annoy", val: "/ə'noı/ (v): Làm phiền, làm khó chịu" },
-        { key: "Default", val: "/dr'fo:lt/ (n): Sự vỡ nợ, mặc định" },
-        { key: "Deteriorate", val: "/dı'tıriǝrest/ (v): Làm hỏng, xấu đi" },
-        { key: "Keyboard", val: "/'ki:bo:rd/ (n): Bàn phím" },
-        { key: "Antarctic", val: "/æn'ta:rktık/ (adj): Thuộc nam cực" },
-        { key: "Kneel", val: "/ni:l/ (v): Quỳ" },
-        { key: "Antecedent", val: "/æntr'si:dnt/ (N): tiền sử, lai lịch" },
-        { key: "Label", val: "/'lerbl/ (n): Nhãn" },
-        { key: "Devastating", val: "/'devestertın/ (Adj) : Tàn phá, phá hủy" },
-        { key: "Acquaintance", val: "/ə'kweintəns/ (n): Người quen" },
-        { key: "Acquire", val: "/ə'kwaiǝr/ (v) : Đạt được, giành được" },
-        { key: "Handling charge", val: "(N): Phí xếp dỡ/xử lý" },
-        { key: "Harbor", val: "/'ha:rbər/ (n) : Bến cảng" },
-        { key: "Dictate", val: "/'dıktert/ (V) ra lệnh, đọc cho viết" },
-        { key: "Dinner", val: "/'dınər/ (N) : bữa tối" },
-        { key: "Diploma", val: "/dr'ploome/ (n) : Chứng chỉ, bằng cấp" },
-        { key: "Laundry", val: "/'lo:ndri/ (n): Hiệu giặt, việc giặt ủi" },
-        { key: "Lawn mower", val: "/'lɔːnmoʊər/ (n): Máy cắt cỏ" },
-        { key: "Unlimited", val: "/ʌn'lImItId/ (adj): Không giới hạn" },
-        { key: "Unload", val: "/ʌn'lood/ (V): dỡ hàng" },
-        { key: "Disturb", val: "/dr'st3:rb/ (V) Làm phiền, quấy rầy" },
-        {
-          key: "Diversification",
-          val: "/daı,v3:rsıfı'keiſn/ (n): Sự đa dạng hóa",
+          q: "54. Hàng hóa nào sau đây thuộc diện không chịu thuế XNK:",
+          o: [
+            "A. Hàng từ khu chế xuất bán vào thị trường nội địa",
+            "B. Hàng nhập khẩu để gia công hàng xuất khẩu",
+            "C. Hàng trung chuyển văn lông báo trên in",
+            "D. Hàng tạm nhập, tái xuất để dự hội thảo khoa học",
+          ],
+          a: 3,
         },
         {
-          key: "Document",
-          val: "/'da:kjumənt/ (v): dẫn chứng, ghi chép (tài liệu)",
+          q: "55. Hàng hóa nào sau đây thuộc diện miễn thuế XNK:",
+          o: [
+            "A. Hàng từ khu chế xuất này bán sang khu chế xuất khác",
+            "B. Hàng từ khu chế xuất bán ra nước ngoài",
+            "C. Hàng gia công xuất khẩu trả cho đối tác nước ngoài",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
         },
-        { key: "Hardly", val: "/'ha:rdli/ (Adv) : Hầu như không" },
-        { key: "Vendor", val: "/'vender/ (N) : Người bán hàng, nhà cung cấp" },
-        { key: "Disaster", val: "/dr'zæstər/ (N): Thảm họa" },
-        { key: "Differently", val: "/'dıfrəntli/ (Adv): Khác biệt" },
-        { key: "Discount", val: "/'dıskaʊnt/ (N): Khoản giảm giá" },
-        { key: "Discourage", val: "/dıs'k3:r1d3/ (V): Làm nản lòng, ngăn cản" },
-        { key: "Ventilation", val: "/ventr'lerſn/ (N): Sự thông gió" },
-        { key: "Dose", val: "/doʊs/ (N) : Liều lượng" },
-        { key: "Double", val: "/'dabl/ (v) Gấp đôi" },
-        { key: "Double-check", val: "(v): Kiểm tra kỹ lại" },
-        { key: "Punctual", val: "/'pʌŋktfuǝl/ (Adj) Đúng giờ" },
         {
-          key: "Demonstrate",
-          val: "/'demənstrert/ (V): Chứng minh, giải thích",
+          q: "56. Hàng hóa nào sau đây thuộc diện miễn thuế XNK:",
+          o: [
+            "A. Hàng tạm nhập, tái xuất để tham dự hội chợ triển lãm và đã tái xuất trong thời hạn quy định",
+            "B. Hàng kinh doanh theo phương thức tạm nhập - tái xuất trong thời hạn tạm nhập tái xuất",
+            "C. Nguyên liệu, vật tư nhập khẩu để sản xuất hàng xuất khẩu",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
         },
-        { key: "Depletion", val: "/dr'pli:fn/ (n) : Sự cạn kiệt" },
-        { key: "Deposit", val: "/drpa:zıt/ (n) Tiền gửi / (v) Gửi tiền" },
-        { key: "Purpose", val: "/'ps:rpəs/ (n): Mục đích" },
-        { key: "Put on", val: "(V): Mặc vào" },
-        { key: "Reach", val: "/ri:tJ/ (v) : với tới, đạt tới" },
         {
-          key: "Qualification",
-          val: "/kwa:lıfı'kerſn/ (n): Trình độ chuyên môn",
+          q: "57. Doanh nghiệp là người nộp thuế nhập khẩu trong trường hợp:",
+          o: [
+            "A. Thuê công ty ở nước ngoài tư vấn thiết kế xây dựng",
+            "B. Nhập khẩu thiết bị đi thuê của nước ngoài",
+            "C. Trả tiền bản quyền cho công ty nước ngoài",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
         },
-        { key: "Majority", val: "/mə'dza:rəti/ (n): Đa số" },
-        { key: "Quota", val: "/'kwortǝ/ (N) : Chỉ tiêu, hạn ngạch" },
-        { key: "Rack", val: "/ræk/ (N): Giá treo, kệ" },
-        { key: "Digest", val: "/dī'dzest/ (V): Tiêu hóa" },
         {
-          key: "Dignitary",
-          val: "/'dıgniteri/ (n) : Quan chức, người quyền cao",
+          q: "58. Doanh nghiệp trong nước được hoàn thuế nhập khẩu trong trường hợp:",
+          o: [
+            "A. Nhập khẩu số lượng hàng ít hơn số đã kê khai nộp thué",
+            "B. Xuất trả hàng gia công cho nước ngoài, nguyên liệu để gia công do đối tượng đưa gia công cung cấp",
+            "C. Xuất khẩu để trả hàng của nước ngoài trước đó đã nhập khẩu vào Việt Nam để tham dự hội chợ triển lãm trong thời hạn quy định",
+            "D. Tất các phương án trên",
+          ],
+          a: 3,
         },
-        { key: "Railing", val: "/reılın/ (N): Lan can" },
-        { key: "Distribute", val: "/'dıstrıbju:t/ (V) : Phân phối" },
-        { key: "Distribution", val: "/dıstrı'bju:∫n/ (n) Sự phân phối" },
-        { key: "Domestic", val: "/də'mestik/ (Adj): Nội địa" },
-        { key: "Electronics", val: "/1,lek'tra:nıks/ (N): Hàng điện tử" },
-        { key: "Element", val: "/'elımənt/ (n) : yếu tố" },
         {
-          key: "Demoralize",
-          val: "/dı'mɔ:rəlaız/ (v): Làm nản lòng, mất tinh thần",
+          q: "59. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu 2.000 chai rượu, giá bán tại cửa khẩu xuất: 500.000 đ/chai, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên: 100.000 đ/chai, các chi phí khác của hàng nhập khẩu tính đến cửa khẩu nhập đầu tiên bằng 0.\n- Trong quá trình vận chuyển, xếp dỡ (hàng còn nằm trong khu vực hải quan quản lý) vỡ 200 chai. Sau khi phát hiện rượu bị vỡ, doanh nghiệp đã mở tờ khai thay thế tờ khai trước đó.\nThuế suất thuế NK rượu: 150%. Giá tính thuế được xác định theo phương pháp thứ nhất.\nThuế NK doanh nghiệp phải nộp trong kỳ là:",
+          o: [
+            "A. 1.800.000.000 đồng",
+            "B. 1.620.000.000 đồng",
+            "C. 1.500.000.000 đồng",
+            "D. 1.350.000.000 đồng",
+          ],
+          a: 1,
         },
-        { key: "Offer", val: "/'a:fər/ (V): Đề nghị, cung cấp" },
-        { key: "Eliminate", val: "/1'lımınert/ (v): Loại bỏ" },
-        { key: "Crawl", val: "/kro:l/ (v): bò" },
-        { key: "Departure gate", val: "(n): cửa khởi hành" },
-        { key: "Create", val: "/kri'est/ (v): Tạo ra" },
-        { key: "Depart", val: "/dr'pa:rt/ (V): Khởi hành" },
-        { key: "Credit", val: "/'kredit/ (n): Tín dụng" },
-        { key: "Eloquent", val: "/'eləkwənt/ (adj) hùng biện" },
         {
-          key: "Regardless of",
-          val: "/rr'ga:rdləs/ (Prep): Bất chấp, không quan tâm",
+          q: "60. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu 2.000 chai rượu, giá bán tại cửa khẩu xuất: 500.000 đ/chai, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên: 100.000 đ/chai, các chi phí khác của hàng nhập khẩu tính đến cửa khẩu nhập đầu tiên bằng 0.\nTrong quá trình vận chuyển, xếp dỡ (hàng còn nằm trong khu vực hải quan quản lý) vỡ 200 chai. Sau khi phát hiện rượu bị vỡ, doanh nghiệp đã mở tờ khai thay thế tờ khai trước đó.\n- Thuế suất thuế NK rượu: 150%, thuế suất thuế TTĐB rượu: 35%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nSố thuế TTĐB doanh nghiệp phải nộp tại khâu nhập khẩu là:",
+          o: [
+            "A. 1.050.000.000 đồng",
+            "B. 875.000.000 đồng",
+            "C. 787.500.000 đồng",
+            "D. 945.000.000 đồng",
+          ],
+          a: 3,
         },
-        { key: "Recruit", val: "/rr'kru:t/ (v) : Tuyển dụng" },
-        { key: "Cooperation", val: "/koʊ,ɑːpə'reɪʃn/ (n) : sự hợp tác" },
-        { key: "Participation", val: "/pa:rtısı'pern/ (N): Sự tham gia" },
-        { key: "Presentation", val: "/pri:zen'tern/ (n): bài thuyết trình" },
-        { key: "Recommend", val: "/rekə'mend/ (v): Gợi ý, đề xuất" },
-        { key: "Recycle", val: "/ri:'saıkl/ (v) : Tái chế" },
-        { key: "Convertible", val: "/kən'v3:rtəbl/ (Adj): Có thể chuyển đổi" },
-        { key: "Cooperate", val: "/koʊ'ɑːpəreɪt/ (v): Hợp tác" },
-        { key: "Cordially", val: "/'kɔ:rdzəli/ (Adv): Thân ái, chân thành" },
-        { key: "Continental breakfast", val: "(n) : Bữa sáng kiểu Âu (nhẹ)" },
-        { key: "Continually", val: "/kən'tInjuəli/ (Adv) : Liên tục" },
-        { key: "Act", val: "/ækt/ (v) : Hành động" },
-        { key: "Version", val: "/'vɜːrʒn/ (n): Phiên bản" },
-        { key: "Unfamiliar", val: "/ʌnfə'mIliər/ (Adj) : Không quen thuộc" },
-        { key: "Adhere to", val: "/əd'hIr/ (V) : Tuân thủ, bám vào" },
-        { key: "Contend", val: "/kən'tend/ (v) : Tranh luận, cho rằng" },
-        { key: "Contract", val: "/'kɑːntrækt/ (N) : Hợp đồng" },
-        { key: "Contribute", val: "/kən'trIbjuːt/ (v) : Đóng góp" },
-        { key: "Refuse", val: "/rI'fjuːz/ (v) : Từ chối" },
-        { key: "Enable", val: "/I'neIbl/ (v) : Cho phép, làm cho có thể" },
-        { key: "Enclose", val: "/In'kloυz/ (v) : Đính kèm, bao quanh" },
-        { key: "Contribution", val: "/ˌkɑːntrI'bjuːʃn/ (n) : Sự đóng góp" },
-        { key: "Hand in", val: "(V) Nộp, đệ trình" },
-        { key: "Hand out", val: "(v) Phân phát" },
-        { key: "Contributor", val: "/kən'trIbjətər/ (N) : người đóng góp" },
-        { key: "Encounter", val: "/In'kaυntər/ (V) Gặp phải" },
-        { key: "Enforce", val: "/In'fɔːrs/ (v) : Thi hành (luật), bắt buộc" },
-        { key: "Consensus", val: "/kən'sensəs/ (N) Sự đồng thuận" },
-        { key: "Impressive", val: "/Im'presIv/ (Adj) Ấn tượng" },
-        { key: "Improve", val: "/Im'pruːv/ (V) Cải thiện" },
-        { key: "Consent", val: "/kən'sent/ (n) Sự đồng ý" },
-        { key: "Conserve", val: "/kən'sɜːrv/ (V) : Bảo tồn" },
-        { key: "Engrave", val: "/In'greɪv/ (v) : Khắc, chạm trổ" },
-        { key: "Expansion", val: "/Ik'spænʃn/ (N) : Sự mở rộng" },
-        { key: "Regarding", val: "/rI'gɑːrdɪŋ/ (Prep) : Về, liên quan đến" },
-        { key: "Expedite", val: "/'ekspədaIt/ (v) : Xúc tiến, đẩy nhanh" },
-        { key: "Feed", val: "/fiːd/ (v) : Cho ăn" },
-        { key: "Fishing rod", val: "(n) : Cần câu" },
-        { key: "Hat", val: "/hæt/ (n) : Mũ" },
-        { key: "Hazardous", val: "/'hæzərdəs/ (Adj) : Nguy hiểm, độc hại" },
-        { key: "Headquarters", val: "/'hedkwɔːrtərz/ (n) : Trụ sở chính" },
         {
-          key: "Heating and cooling system",
-          val: "(N) : Hệ thống sưởi và làm mát",
+          q: "61. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu 2.000 chai rượu, giá bán tại cửa khẩu xuất: 500.000 đ/chai, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên: 100.000 ₫/chai, các chi phí khác của hàng nhập khẩu tính đến cửa khẩu nhập đầu tiên bằng 0\n- Trong quá trình vận chuyển, xếp dỡ (hàng còn nằm trong khu vực hải quan quản lý) vỡ 200 chai. Sau khi phát hiện rượu bị vỡ, doanh nghiệp đã mở tờ khai thay thế tờ khai trước đó\n- Thuế suất thuế NK rượu: 150%, thuế suất thuế TTĐB rượu: 35%, thuế suất thuế GTGT rượu: 10%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nSố thuế GTGT doanh nghiệp này phải nộp ở khâu nhập khẩu cho hoạt động trên là:",
+          o: [
+            "A. 405.000.000 đồng",
+            "B. 337.500.000 đồng",
+            "C. 303.750.000 đồng",
+            "D. 364.500.000 đồng",
+          ],
+          a: 3,
         },
-        { key: "Hesitate", val: "/'hezIteIt/ (V) Do dự" },
-        { key: "Ideal", val: "/aI'diːəl/ (Adj) : Lý tưởng" },
-        { key: "Impression", val: "/Im'preʃn/ (n): Ấn tượng" },
-        { key: "Flavor", val: "/'fleIvər / (N) : Hương vị" },
-        { key: "Replacement", val: "/rI'pleIsmənt/ (n): Sự thay thế" },
-        { key: "Restrict", val: "/rI'strIkt/ (V) : Hạn chế" },
-        { key: "Revoke", val: "/rI'voυk/ (V) Thu hồi, hủy bỏ" },
-        { key: "Reward", val: "/rI'wɔːrd/ (v) Thưởng" },
-        { key: "Right", val: "/raIt/ (n): Quyền lợi" },
-        { key: "Rivalry", val: "/'raIvlri/ (n) : Sự cạnh tranh" },
-        { key: "Premises", val: "/'premIsIz/ (n) : Cơ ngơi, nhà xưởng" },
-        { key: "Prepare", val: "/prI'per/ (v) : Chuẩn bị" },
-        { key: "Predict", val: "/prI'dIkt/ (v) : Dự đoán" },
-        { key: "Prefer", val: "/prI'fɜːr/ (v) : Thích hơn" },
-        { key: "Scold", val: "/skoυld/ (V) : La mắng" },
-        { key: "Secure", val: "/sə'kjυr/ (Adj) : An toàn / (v) Đạt được" },
-        { key: "Responsible", val: "/rI'spa:nsəbl/ (adj) : Chịu trách nhiệm" },
-        { key: "Securities", val: "/sə'kjυrətiz/ (N): Chứng khoán" },
-        { key: "Reproduction", val: "/ˌriːprə'dʌkʃn/ (N) Sự sao chép" },
-        { key: "Resemblance", val: "/rI'zembləns/ (n) : Sự giống nhau" },
-        { key: "Flexible", val: "/'fleksəbl/ (Adj) : Linh hoạt" },
         {
-          key: "Alphabetically",
-          val: "/ˌælfə'betIkli/ (Adv) : Theo thứ tự ABC",
+          q: "62. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\nNhập khẩu 1.500 m vải, giá bán tại cửa khẩu xuất: 40.000 đ/m, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên: 10.000 đ/m, các chi phí khác của vải nhập khẩu tính đến cửa khẩu nhập đầu tiên bằng 0.\n- Trong quá trình vận chuyển xếp dỡ, vải bị hư hại chất lượng giảm 30% (hàng còn trong khu vực hải quan quản lý) có xác nhận của cơ quan giám định theo quy định của pháp luật.\n- Thuế suất thuế NK vải: 60%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nSố thuế NK doanh nghiệp phải nộp cho hoạt động trên là:",
+          o: [
+            "A. 31.500.000 đồng",
+            "B. 45.000.000 đồng",
+            "C. 36.000.000 đồng",
+            "D. 24.750.000 đồng",
+          ],
+          a: 0,
         },
-        { key: "Relieve", val: "/rI'liːv/ (V) : Làm dịu, giảm nhẹ" },
-        { key: "Fluently", val: "/'fluːəntli/ (Adv) : Trôi chảy" },
-        { key: "Flyer", val: "/'flaIər/ (N) : Tờ rơi" },
-        { key: "Relocate", val: "/ˌriː'loʊkeIt/ (V) : Di dời" },
-        { key: "Altitude", val: "/'æltItuːd/ (n) : Độ cao" },
-        { key: "Upset", val: "/ʌp'set/ (Adj) : Buồn bã, khó chịu" },
-        { key: "Versatile", val: "/'vɜːrsətl/ (Adj) : Đa năng" },
-        { key: "Union", val: "/'juːniən/ (n) : Công đoàn" },
-        { key: "Upgrade", val: "/'ʌpgreɪd/ (v) : Nâng cấp" },
-        { key: "Edition", val: "/I'dIʃn/ (N) : Ấn bản" },
-        { key: "Reluctant", val: "/rI'lʌktənt/ (Adj) : Miễn cưỡng" },
-        { key: "Renowned", val: "/rI'naυnd/ (Adj) : Nổi tiếng" },
-        { key: "Elect", val: "/I'lekt/ (v): Bầu chọn" },
-        { key: "Reputation", val: "/ˌrepju'teIʃn/ (n) : Danh tiếng" },
         {
-          key: "Research and development",
-          val: "(R&D): Nghiên cứu và phát triển",
+          q: "63. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu 1.500 m vải, giá tính thuế nhập khẩu: 50.000 d/m.\n- Trong quá trình vận chuyển xếp dỡ, vải bị hư hại chất lượng giảm 30% (hàng còn trong khu vực hải quan quản lý) có xác nhận của cơ quan giám định theo quy định của pháp luật.\n- Thuế suất thuế NK vải: 60%, thuế suất thuế GTGT vải: 10%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nSố thuế GTGT doanh nghiệp phải nộp ở khâu nhập khẩu cho hoạt động trên là:",
+          o: [
+            "A. 12.000.000 đồng",
+            "B. 10.650.000 đồng",
+            "C. 8.400.000 đồng",
+            "D. 7.503.150 đồng",
+          ],
+          a: 2,
         },
-        { key: "Request", val: "/rI'kwest/ (n/v) : Yêu cầu" },
-        { key: "Electronic goods", val: "(n) : Hàng điện tử" },
-        { key: "Magnitude", val: "/'mægnItuːd/ (n) : Tầm quan trọng, độ lớn" },
-        { key: "Mailbox", val: "/'meIlbɑːks/ (n) : Hòm thư" },
-        { key: "Report", val: "/rI'pɔːrt/ (N/V) : Báo cáo" },
-        { key: "Rest", val: "/rest/ (n/v) : Nghỉ ngơi" },
-        { key: "Malfunction", val: "/ˌmæl'fʌŋkʃn/ (n) : Sự cố, hỏng hóc" },
-        { key: "Considerate", val: "/kən'sIdərət/ (Adj) : Chu đáo, ân cần" },
-        { key: "Malnutrition", val: "/ˌmælnuː'trIʃn/ (n) : Suy dinh dưỡng" },
-        { key: "Collapse", val: "/kə'læps/ (V) : Sụp đổ" },
+        {
+          q: "64. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu 200.000 hộp bia với giá bán tại cửa khẩu xuất: 2.000 đ/hộp; chi phí vận tải, bảo hiểm cả lô hàng tính đến cửa khẩu nhập đầu tiên: 50.000.000 ₫, các chi phí khác của hàng nhập khẩu tính đến cửa khẩu nhập đầu tiên băng 0.\nThuế suất thuế NK bia hộp: 100%. Giá tính thuế khẩu được xác định theo phương pháp thứ nhất.\nSố thuế NK doanh nghiệp phải nộp cho hoạt động này là:",
+          o: [
+            "A. 400.000.000 đồng",
+            "B. 450.000.000 đồng",
+            "C. 350.000.000 đồng",
+            "D. 70.000.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "65. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau: Nhập khẩu 200.000 hộp bia với giá bán tại cửa khẩu xuất: 2.000 đ/hộp; chi phí vận tải, bảo hiểm cả lô hàng tính đến cửa khẩu nhập đầu tiên: 50.000.000 ₫, các chi phí khác của hàng nhập khẩu tính đến cửa khẩu nhập đầu tiên bằng 0.\n- Thuế suất thuế NK bia hộp: 100%, thuế suất thuế TTĐB bia hộp: 65%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế TTĐB doanh nghiệp phải nộp tại khâu nhập khẩu cho hoạt động này là:",
+          o: [
+            "A. 405.000.000 đồng",
+            "B. 338.000.000 đồng",
+            "C. 520.000.000 đồng",
+            "D. 585.000.000 đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "66. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu 200.000 hộp bia với giá tính thuế nhập khẩu của cả lô hàng 450.000.000 đ.\n- Thuế suất thuế NK bia hộp: 100%, thuế suất thuế TTĐB bia hộp: 65%, thuế suất thuế GTGT bia hộp: 10%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế GTGT doanh nghiệp phải nộp ở khâu nhập khẩu là:",
+          o: [
+            "A. 148.500.000 đồng",
+            "B. 123.800.000 đồng",
+            "C. 130.500.000 đồng",
+            "D. 142.000.000 đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "67. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhận nhập khẩu ủy thác 1.500 chai rượu, giá bán tại cửa khẩu xuất: 500.000 đ/chai, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên cho cả lô hàng: 200.000.000 đ, hoa hồng ủy thác (chưa thuế GTGT): 10% trên giá nhập.\n- Thuế suất thuế NK rượu: 150%.\nChi phí khác của rượu tính đến cửa khẩu nhập đầu tiên bằng 0. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế NK doanh nghiệp phải nộp ở khâu nhập kỳ tính thuế là:",
+          o: [
+            "A. 1.425.000.000 đồng",
+            "B. 1.125.000.000 đồng",
+            "C. 1.567.500.000 đồng",
+            "D. 1.237.500.000 đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "68. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhận nhập khẩu ủy thác 1.500 chai rượu, giá bán tại cửa khẩu xuất: 500.000 đ/chai, chi phí vận tải, bảo hiểm tính đến cửa khẩu nhập đầu tiên cho cả lô hàng: 200.000.000 đ, hoa hồng ủy thác (chưa thuế GTGT): 10% trên giá nhập.\n- Thuế suất thuế NK rượu: 150%, thuế suất thuế TTĐB rượu: 65%\nChi phí khác của rượu tính đến cửa khẩu nhập đầu tiên bằng 0. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế TTĐB doanh nghiệp phải nộp trong kỷ là:",
+          o: [
+            "A. 1.218.750.000 đồng",
+            "B. 1.543.750.000 đồng",
+            "C. 1.389.375.000 đồng",
+            "D. 1.698.125.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "69. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhận nhập khẩu ủy thác 1.500 chai rượu, giá tính thuế nhập khẩu: 600.000 đ/chai, hoa hồng ủy thác (chưa thuế GTGT): 10% trên giá nhập.\n- Thuế suất thuế NK rượu: 150%, thuế suất thuế TTĐB rượu: 65%, thuế suất thuế GTGT: 10%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế GTGT doanh nghiệp phải nộp ở khâu nhập khẩu trong kỳ tính thuế là:",
+          o: [
+            "A. 225.000.000 đồng",
+            "B. 371.250.000 đồng",
+            "C. 337.500.000 đồng",
+            "D. 303.750.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "70. Một doanh nghiệp kinh doanh XNK trong kỳ tính thuế có tài liệu sau:\n- Nhận nhập khẩu ủy thác 1.500 chai rượu, giá tính thuế nhập khẩu: 600.000 đ/chai, hoa hồng ủy thác (chưa thuế GTGT): 10% trên giá nhập.\n- Thuế suất thuế NK rượu: 150%, thuế suất thuế TTĐB rượu: 65%, thuế suất thuế GTGT: 10%.\n- Thuế GTGT của các hàng hóa, dịch vụ khác mua vào trong kỳ bằng 0. Doanh nghiệp đã nộp các loại thuế ở khâu nhập khẩu. Hoạt động nhập khẩu nói trên được thanh toán qua ngân hàng. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất. Thuế GTGT phải nộp doanh nghiệp kê khai với cơ thuế trong kỳ là:",
+          o: [
+            "A. 9.000.000 đồng",
+            "B. - 328.500.000 đồng",
+            "C. - 337.500.000 đồng",
+            "D. - 303.750.000 đồng",
+          ],
+          a: 0,
+        },
+
+        {
+          q: "71. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Nhập khẩu sợi từ một công ty của Nhật để gia công vải xuất khẩu cho công ty này. Trị giá của sợi nhập khẩu tính đến cửa khẩu nhập đầu tiên: 200.000.000 đồng.\n- Từ số sợi trên doanh nghiệp gia công được 10.000 m vải. Theo báo cáo quyết toán, doanh nghiệp chỉ giao trả 7.000 m vải. Số vải còn lại được tiêu thụ trong nước, giá bán (chưa thuế GTGT): 50.000 đ/m.\n- Thuế suất thuế NK sợi: 30%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất. Thuế NK doanh nghiệp phải kê khai với cơ quan hải quan là:",
+          o: [
+            "A. 60.000.000 đồng",
+            "B. 18.000.000 đồng",
+            "C. 42.000.000 đồng",
+            "D. 13.500.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "72. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu sợi từ một công ty của Nhật để gia công vải xuất khẩu cho công ty này. Trị giá của sợi nhập khẩu tính đến cửa khẩu nhập đầu tiên: 200.000.000 đ.\n- Từ số sợi trên doanh nghiệp gia công được 10.000 m vải. Theo báo cáo quyết toán, doanh nghiệp giao trả 7.000 m vải. Số vải còn lại được tiêu thụ trong nước, giá bán (chưa thuế GTGT): 50.000 đ/m.\n- Thuế suất thuế NK sợi: 30%, thuế suất thuế GTGT sợi: 10%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế GTGT doanh nghiệp phải nộp ở khâu nhập khẩu là:",
+          o: [
+            "A. 26.000.000 đồng",
+            "B. 15.000.000 đồng",
+            "C. 18.200.000 đồng",
+            "D. 7.800.000 đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "73. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau;\nNhập khẩu sợi từ một công ty của Nhật để gia công vải xuất khẩu cho công ty này. Trị giá của sợi nhập khẩu tính đến cửa khẩu nhập đầu tiên: 200.000.000 đ.\nTừ số sợi trên doanh nghiệp gia công được 10.000 m vải. Đơn giá gia công: 20.000 đ/m. Theo báo cáo quyết toán, doanh nghiệp đã giao trả 7.000 m vải. Số vải còn lại được tiêu thụ trong nước, giá bán (chưa thuế GTGT): 50.000 ₫/m.\n- Thuế suất thuế NK sợi: 30%, thuế suất thuế GTGT: sợi, vải: 10%.\n- Doanh nghiệp đã nộp toàn bộ các loại thuế ở khâu nhập khẩu. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất. Hàng hoá nhập khẩu thực hiện thanh toán ngân hàng. Thuế GTGT của các hàng hoá, dịch vụ mua ngoài khác coi như bằng không.\nThuế GTGT phải nộp doanh nghiệp kê khai với cơ quan thuế là:",
+          o: [
+            "A. 15.000.000 đồng",
+            "B. 7.800.000 đồng",
+            "C. 7.200.000 đồng",
+            "D. - 11.000.000 đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "74. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu sợi từ nước ngoài để sản xuất vải xuất khẩu. Trị giá của sợi nhập khẩu tính đến cửa khẩu nhập đầu tiên: 260.000.000 ₫.\n- Từ số sợi trên doanh nghiệp sản xuất được 10.000 m vải. Theo báo cáo quyết toán, doanh nghiệp đã xuất khẩu được 6.000 m vải. Số vải còn lại doanh nghiệp bán trong nước.\n- Thuế suất thuế NK sợi: 30%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nSố thuế NK doanh nghiệp phải nộp là:",
+          o: [
+            "A. 78.000.000 đồng",
+            "B. 31.200.000 đồng",
+            "C. 23.400.000 đồng",
+            "D. 7.800.000 đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "75. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu sợi từ nước ngoài để sản xuất vải xuất khẩu. Trị giá của sợi nhập khẩu tính đến cửa khẩu nhập đầu tiên: 260.000.000 đ.\n- Từ số sợi trên doanh nghiệp sản xuất được 10.000 m vải. Theo báo cáo quyết toán, doanh nghiệp đã xuất khẩu được 6.000 m vải. Số vải còn lại doanh nghiệp bán trong nước.\n- Thuế suất thuế NK sợi: 30%, thuế suất thuế GTGT sợi: 10%. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế GTGT của sợi NK doanh nghiệp phải nộp tại khâu nhập khẩu là:",
+          o: [
+            "A. 33.800.000 đồng",
+            "B. 20.280.000 đồng",
+            "C. 3.380.000 đồng",
+            "D. 13.520.000 đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "76. Một doanh nghiệp trong kỳ tính thuế có tài liệu sau:\n- Nhập khẩu sợi từ nước ngoài để sản xuất vải xuất khẩu. Trị giá của sợi nhập khẩu tính đến cửa khẩu nhập đầu tiên; 260.000.000 đ.\n- Tù số sợi trên doanh nghiệp sản xuất được 10.000 m vải Theo báo cáo quyết toán, doanh nghiệp đã xuất khẩu được 6.000 m vải. Số vải còn lại doanh nghiệp bán trong nước.\nThuế suất thuế NK sợi: 30%. Doanh nghiệp đã nộp các loại thuế ở khâu NK. Giá tính thuế nhập khẩu được xác định theo phương pháp thứ nhất.\nThuế NK doanh nghiệp được miễn là:",
+          o: ["A. 23.400.000 ₫", "B. 70.200.000 ₫", "C. 46.800.000 ₫", "D. 0"],
+          a: 2,
+        },
+        {
+          q: "77. Thuế bảo vệ môi trường thuộc loại thuế:",
+          o: ["A. Gián thu", "B. Trực thu", "C. Thu nhập", "D. Tài sản"],
+          a: 0,
+        },
+        {
+          q: "78. Mặt hàng nào sau đây thuộc diện chịu thuế bảo vệ môi trường ở Việt Nam:",
+          o: ["A. Gạch", "B. Xi măng", "C. Than", "D. Cát xây dựng"],
+          a: 2,
+        },
+        {
+          q: "79. Mức thuế bảo vệ môi trường của Việt Nam là loại mức thuế nào sau đây:",
+          o: [
+            "A. Mức thuế tương đối",
+            "B. Mức thuế tuyệt đối",
+            "C. Mức thuế thống nhất",
+            "D. Mức thuế lũy tiến",
+          ],
+          a: 1,
+        },
+        {
+          q: "80. Mặt hàng nào sau đây không thuộc diện chịu thuế bảo vệ môi trường ở Việt Nam:",
+          o: [
+            "A. Xăng",
+            "B. Mỡ nhờn",
+            "C. Túi ni lông",
+            "D. Thuốc trừ sâu loại không hạn chế sử dụng",
+          ],
+          a: 3,
+        },
+        {
+          q: "81. Trường hợp nào sau đây không thuộc diện chịu thuế bảo vệ môi trường ở Việt Nam:",
+          o: [
+            "A. Xăng dầu tạm nhập, tái xuất trong thời hạn quy định",
+            "B. Xăng dầu nhập khẩu để sử dụng trong khu phi thuế quan",
+            "C. Than khai thác và bán cho doanh nghiệp trong khu chế xuất",
+            "D. Than khai thác bán trong nước",
+          ],
+          a: 2,
+        },
+        {
+          q: "82. Thời hạn nộp tờ khai thuế bảo vệ môi trường của tháng 4/20XX chậm nhất vào ngày:",
+          o: ["A. 10/5/20XX", "B. 15/5/20XX", "C. 20/5/20XX", "D. 30/5/20XX"],
+          a: 2,
+        },
+        {
+          q: "83. Thuế bảo vệ môi trường đối với hàng nhập khẩu được kê khai:",
+          o: [
+            "A. Hàng tháng",
+            "B. Hàng quý",
+            "C. Theo từng lần nhập khẩu cùng với việc kê khai thuế nhập khẩu",
+            "D. Theo từng lần nhập khẩu cùng với việc kê khai thuế nhập khẩu, trừ xăng dầu nhập khẩu",
+          ],
+          a: 3,
+        },
+        {
+          q: "84. Một doanh nghiệp sản xuất túi ni lông thuộc diện chịu thuế trong tháng tính thuế có tình hình tiêu thụ túi ni lông như sau:\n+ Tiêu thụ trong nước: 20.000 kg\n+ Bán cho một doanh nghiệp kinh doanh xuất khẩu để xuất khẩu: 5.000 kg\n+ Ủy thác xuất khẩu: 7.000 kg\nSố lượng túi ni lông chịu thuế bảo vệ môi trường là:",
+          o: ["A. 20.000 kg", "B. 25.000 kg", "C. 27.000 kg", "D. 32.000 kg"],
+          a: 0,
+        },
+        {
+          q: "85. Một doanh nghiệp sản xuất túi ni lông thuộc diện chịu thuế trong tháng tính thuế có tình hình tiêu thụ túi ni lông như sau:\n+ Tiêu thụ trong nước: 20.000 kg\n+ Bán cho một doanh nghiệp kinh doanh xuất khẩu để xuất khẩu: 5.000 kg\n+ Ủy thác xuất khẩu: 7.000 kg\nBiết mức thuế bảo vệ môi trường đối với túi ni lông là 40.000 đồng/kg. Số thuế bảo vệ môi trường phải nộp của doanh nghiệp này trong tháng tính thuế là (triệu đồng):",
+          o: ["A. 800", "B. 1.000", "C. 1.080", "D. 1.280"],
+          a: 0,
+        },
+        {
+          q: "86. Cơ quan nào sau đây có thẩm quyền quyết định mức thuế bảo vệ môi trường cụ thể trên cơ sở Biểu thuế Bảo vệ môi trường cho Quốc hội ban hành:",
+          o: [
+            "A. Ủy ban Thường vụ Quốc hội",
+            "B. Ủy ban Tài chính Quốc hội",
+            "C. Chính phủ",
+            "D. Bộ Tài chính",
+          ],
+          a: 0,
+        },
+        {
+          q: "87. Thuế TNDN thuộc loại thuế:",
+          o: ["A. Tiêu dùng", "B. Tài sản", "C. Trực thu", "D. Gián thu"],
+          a: 2,
+        },
+        {
+          q: "88. Thuế TNDN là thuế:",
+          o: [
+            "A. Tính trên lợi nhuận của doanh nghiệp",
+            "B. Tính trên thu nhập tính thuế của doanh nghiệp",
+            "C. Tính trên thu nhập chịu thuế của doanh nghiệp",
+            "D. Tính trên doanh thu từ hoạt động kinh doanh chính",
+          ],
+          a: 1,
+        },
+        {
+          q: "89. Đối tượng thuộc diện nộp thuế TNDN là:",
+          o: [
+            "A. HTX sản xuất nông nghiệp có thu nhập từ sản phẩm trồng trọt",
+            "B. Cá nhân nông dân sản xuất nông nghiệp",
+            "C. Cá nhân cho thuê nhà, đất, phương tiện vận tải có thu nhập chịu thuế",
+            "D. Hộ gia đình sản xuất nông nghiệp có thu nhập từ sản phẩm trồng trọt",
+          ],
+          a: 0,
+        },
+        {
+          q: "90. Đối tượng không thuộc diện nộp thuế TNDN:",
+          o: [
+            "A. Cá nhân hành nghề độc lập: bác sỹ, luật sư, kế toán, kiểm toán và những người hành nghề độc lập khác",
+            "B. Doanh nghiệp nước ngoài không có cơ sở thường trú ở Việt Nam nhưng có thu nhập phát sinh ở Việt Nam",
+            "C. Doanh nghiệp của tổ chức xã hội nghề nghiệp",
+            "D. Đơn vị sự nghiệp có thu nhập từ hoạt động kinh doanh dịch vụ.",
+          ],
+          a: 0,
+        },
+        {
+          q: "91. Thuế TNDN được xác định căn cứ vào:",
+          o: [
+            "A. Doanh thu của doanh nghiệp trong kỳ tính thuế và thuế suất",
+            "B. Lợi nhuận của doanh nghiệp và thuế suất",
+            "C. Thu nhập chịu thuế của doanh nghiệp trong kỳ tính thuế và thuế suất",
+            "D. Thu nhập tính thuế của doanh nghiệp trong kỳ tính thuế và thuế suất",
+          ],
+          a: 3,
+        },
+        {
+          q: "92. Doanh thu để tính thu nhập chịu thuế đối với cơ sở nộp thuế theo phương pháp khấu trừ thuế là:",
+          o: [
+            "A. Là doanh thu bao gồm cả thuế GTGT",
+            "B. Là doanh thu không bao gồm thuế GTGT",
+            "C. Là doanh thu từ hoạt động sản xuất kinh doanh chính của doanh nghiệp",
+            "D. Là doanh thu từ mọi hoạt động của doanh nghiệp",
+          ],
+          a: 1,
+        },
+        {
+          q: "93. Thời điểm xác định doanh thu tính thuế TNDN đối với hoạt động bán hàng hóa là:",
+          o: [
+            "A. Là thời điểm xuất kho hàng hóa",
+            "B. Là thời điểm doanh nghiệp thu đủ tiền từ các hoạt động kinh doanh",
+            "C. Là thời điểm giao đủ hàng hóa theo hợp đông thương mại",
+            "D. Là thời điểm chuyển giao quyền sử hữu hoặc quyền sử dụng hàng hóa",
+          ],
+          a: 3,
+        },
+        {
+          q: "94. Thời điểm xác định doanh thu tính thuế TNDN đối với hoạt động cung cấp dịch vụ là:",
+          o: [
+            "A. Là thời điểm thu đủ tiền từ cung cấp dịch vụ",
+            "B. Là thời điểm hoàn thành dịch vụ hoặc hoàn thành từng phần việc cung ứng dịch vụ",
+            "C. Là thời điểm ký hợp đồng cung cấp dịch vụ",
+            "D. Là thời điểm hoàn thành dịch vụ hoặc xuất hóa đơn bán hàng",
+          ],
+          a: 1,
+        },
+
+        {
+          q: "95. Đối với hàng hóa, dịch vụ dùng để trao đổi thì doanh thu để tính thu nhập chịu thuế là:",
+          o: [
+            "A. Là giá trị hàng hóa nhận được",
+            "B. Là toàn bộ trị giá hàng hóa trao đổi theo tính toán",
+            "C. Là toàn bộ chi phí để sản xuất sản phẩm đem trao đổi",
+            "D. Là doanh thu được xác định theo giá bán của sản phẩm, hàng hóa, dịch vụ cùng loại hoặc tương đương tại thời điểm trao đổi",
+          ],
+          a: 3,
+        },
+        {
+          q: "96. Doanh thu để tính TNCT đối với sản phẩm tiêu dùng nội bộ được xác định là:",
+          o: [
+            "A. Theo giá bán của sản phẩm cùng loại hoặc tương đương trên thị trường tại thời điểm tiêu dùng nội bộ",
+            "B. Toàn bộ chi phí để sản xuất ra sản phẩm đó",
+            "C. Theo giá xuất xưởng của sản phẩm đó",
+            "D. Theo giá bán của sản phẩm cùng loại hoặc tương đương trù chi phí bán hàng",
+          ],
+          a: 0,
+        },
+        {
+          q: "97. Doanh thu để tính thu nhập chịu thuế đối với hoạt động gia công hàng hóa được xác định là:",
+          o: [
+            "A. Tiền công gia công",
+            "B. Tiền nhiên liệu, động lực và các chi phí khác phục vụ cho gia công",
+            "C. Tiền mua vật liệu phụ",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
+        },
+        {
+          q: "98. Doanh thu để tính thu nhập chịu thuế đối với cơ sở kinh doanh nhận làm đại lý, ký gửi bán hàng theo đúng giá quy định của cơ sở kinh doanh giao đại lý được xác định là:",
+          o: [
+            "A. Là doanh thu bán hàng đại lý",
+            "B. Là tiền hoa hồng được hưởng",
+            "C. Là doanh thu bán hàng đại lý và hoa hồng được hưởng",
+            "D. Không phải xác định doanh thu để tính thu nhập chịu thuế",
+          ],
+          a: 1,
+        },
+        {
+          q: "99. Doanh thu để tính thu nhập chịu thuế đối với vận tải là:",
+          o: [
+            "A. Là toàn bộ doanh thu vận chuyển hành khách, hàng hóa, hành lý phát sinh trong kỳ tính thuế",
+            "B. Là toàn bộ số tiền thực thu về vận chuyển hành khách, hàng hóa, hành lý phát sinh trong kỳ tính thuế",
+            "C. Là số tiền theo hợp đồng vận chuyển hàng hóa, hành khách",
+            "D. Là số tiền theo hợp đồng vận chuyển hàng hóa, hành khách trong nước",
+          ],
+          a: 0,
+        },
+        {
+          q: "100. Theo quy định pháp luật hiện hành về thuế TNDN thì chi phí được trừ khi xác định thu nhập chịu thuế phải thỏa mãn điều kiện:",
+          o: [
+            "A. Thực tế phát sinh liên quan đến hoạt động sản xuất, kinh doanh của doanh nghiệp và các khoản chi phục vụ nhiệm vụ quốc phòng, an ninh của doanh nghiệp theo quy định của pháp luật",
+            "B. Có đủ hóa đơn, chứng từ hợp pháp theo quy định của pháp luật",
+            "C. Có chứng từ thanh toán không dùng tiền mặt khi thanh toán trừ những trường hợp không bắt buộc phải có chứng từ thanh toán không dùng tiền mặt theo quy định của pháp luật",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
+        },
+        {
+          q: "101. Tài sản cố định của DN được phép trích khấu hao tính vào chi phí được trừ khi xác định TNCT phải đáp ứng điều kiện:",
+          o: [
+            "A. Có hóa đơn chứng từ hợp pháp chứng tỏ TSCĐ thuộc sở hữu của cơ sở kinh doanh",
+            "B. Được sử dụng vào sản xuất, kinh doanh",
+            "C. TSCĐ được quản lý, theo dõi, hạch toán trong sổ sách kế toán của cơ sở kinh doanh",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 3,
+        },
+        {
+          q: "102. Mức trích khấu hao nhanh TSCĐ theo quy định hiện hành:",
+          o: [
+            "A. Tùy theo kết quả kinh doanh của cơ sở kinh doanh",
+            "B. Tối đa là 1,5 lần mức khấu hao theo phương pháp đường thẳng",
+            "C. Tối đa không quá 2 lần mức khấu hao theo phương pháp đường thẳng",
+            "D. Do giám đốc doanh nghiệp hoặc chủ cơ sở kinh doanh quyết định",
+          ],
+          a: 2,
+        },
+        {
+          q: "103. Tài sản cố định được trích khấu hao nhanh phải thỏa mãn điều kiện:",
+          o: [
+            "A. Là những tài sản nằm trong danh mục do nhà nước quy định",
+            "B. Khi thực hiện khấu hao nhanh cơ sở kinh doanh phải có lãi",
+            "C. Được trích tối đa không quá 02 lần mức trích khấu hao theo phương pháp đường thẳng",
+            "D. Tất cả các phương án trên.",
+          ],
+          a: 3,
+        },
+        {
+          q: "104. Chi phí nguyên liệu, vật liệu, nhiên liệu, năng lượng không được trừ khi xác định thu nhập chịu thuế TNDN t trường hợp nào sau đây:",
+          o: [
+            "A. Vượt định mức tiêu hao",
+            "B. Vượt định mức tiêu hao do doanh nghiệp quy định",
+            "C. Vượt định mức tiêu hao đối với một số nguyên liệu, vật liệu, nhiên liệu, năng lượng đã được Nhà nước ban hành định mức",
+            "D. Doanh nghiệp không xây dựng định mức tiêu hao nguyên liệu, vật liệu, nhiên liệu, năng lượng",
+          ],
+          a: 0,
+        },
+        {
+          q: "105. Đối với vật tư, hàng hóa mua ngoài giá thực tế xuất kho làm căn cứ xác định chi phí vật tư tính thu nhập chịu thuế thu nhập doanh nghiệp là:",
+          o: [
+            "A. Giá hàng hóa, vật tư ghi trên hợp đồng mua bán",
+            "B. Giá thực thanh toán cho bên bán hàng",
+            "C. Giá theo bảng giá do nhà nước quy định đối với hàng hóa đó",
+            "D. Giá mua ghi trên hóa đơn cộng chi phí thu mua, chỉ phí vận tải bốc xếp, bảo quản, phí bảo hiểm, tiền thuê kho bãi, phí chọn lọc, tái chế",
+          ],
+          a: 3,
+        },
+        {
+          q: "106. Cơ sở kinh doanh được tính vào chi phí được trừ khi tính thuế TNDN các khoản chi có hoá đơn, chứng từ hợp pháp và có chứng từ thanh toán không dùng tiền mặt nào sau đây:",
+          o: [
+            "A. Chi ủng hộ Hội Phụ nữ địa phương",
+            "B. Tiền lương của sáng lập viên thành lập cơ sở kinh doanh nhưng không tham gia điều hành hoạt động của cơ sở kinh doanh",
+            "C. Chi phí chơi golf của cán bộ lãnh đạo cơ sở kinh doanh",
+            "D. Chi trả lãi vay để góp vốn pháp định thành lập doanh nghiệp khác",
+          ],
+          a: 3,
+        },
+        {
+          q: "107. Cơ sở kinh doanh không được tính vào chi phí được trừ khi tính thuế TNDN",
+          o: [
+            "A. Khấu hao tài sản cố định đã hết thời hạn khấu hao",
+            "B. Chi phí vật liệu dùng cho sản xuất kinh doanh",
+            "C. Chi trả lãi vay vốn sản xuất kinh doanh",
+            "D. Chi đào tạo tay nghề cho công nhân",
+          ],
+          a: 0,
+        },
+        {
+          q: "108. Cơ sở kinh doanh nộp thuế GTGT theo phương pháp khấu trừ được tính vào chi phí được trừ khi tính thuế TNDN:",
+          o: [
+            "A. Thuế GTGT đầu ra của hàng hoá, dịch vụ bán ra",
+            "B. Thuế GTGT đã trả của hàng hoá, dịch vụ mua vào",
+            "C. Thuế GTGT của hàng hoá, dịch vụ mua vào dùng để SXKD hàng hoá, dịch vụ không chịu thuế GTGT",
+            "D. Thuế GTGT của hàng hoá, dịch vụ mua vào dùng vào SXKD hàng hoá, dịch vụ chịu thuế GTGT đã được khấu trừ",
+          ],
+          a: 2,
+        },
+        {
+          q: "109. Cơ sở kinh doanh được miễn thuế TNDN đối với:",
+          o: [
+            "A. Thu nhập từ hoạt động liên kết kinh tế ở trong nước chưa nộp thuế TNDN tại nơi góp vốn",
+            "B. Thu nhập từ hoạt động liên kết kinh tế ở trong nước đã nộp thuế TNDN tại nơi góp vốn",
+            "C. Thu nhập từ hoạt động kinh tế ở nước ngoài nước đã nộp thuế TNDN ở nước ngoài",
+            "D. Thu nhập từ hoạt động kinh tế ở nước ngoài đã nộp thuế TNDN ở nước ngoài",
+          ],
+          a: 1,
+        },
+        {
+          q: "110. Cơ sở kinh doanh phải tính vào thu nhập chịu thuế TNDN đối với:",
+          o: [
+            "A. Thu nhập từ hoạt động liên kết kinh tế ở trong nước chưa nộp thuế TNDN tại nơi góp vốn",
+            "B. Thu nhập từ hoạt động kinh tế ở nước ngoài chưa nộp thuế TNDN ở nước ngoài",
+            "C. Thu nhập từ hoạt động kinh tế ở nước ngoài đã nộp thuế TNDN ở nước ngoài",
+            "D. Tất cả các phương án trên",
+          ],
+          a: 0,
+        },
+        {
+          q: "111. Thu nhập nào sau đây không thuộc diện được miễn thuế TNDN",
+          o: [
+            "A. Doanh nghiệp nhận được thu nhập từ chuyển nhượng vốn",
+            "B. Doanh nghiệp nhận được thu nhập từ việc thực hiện hợp đồng nghiên cứu khoa học và phát triển công nghệ",
+            "C. Doanh nghiệp nhận được thu nhập từ thực hiện dịch vụ kỹ thuật trực tiếp phục vụ nông nghiệp",
+            "D. Doanh nghiệp nhận được thu nhập từ hoạt động góp vốn sau khi bên nhận góp vốn đã nộp thuế TNDN",
+          ],
+          a: 0,
+        },
+        {
+          q: "112. Khoản chi nào sau đây không được trừ khi xác định thu nhập chịu thuế TNDN:",
+          o: [
+            "A. Chi ủng hộ trường học được nhà nước cho phép thành lập có chúng từ hợp pháp.",
+            "B. Chi ủng hộ đồng bào bị lũ lụt qua Hội chữ thập đỏ có chứng từ hợp pháp.",
+            "C. Chi phí trả lãi vay vốn phục vụ cho sản xuất kinh doanh vay của một ngân hàng thương mại",
+            "D. Chi mua TSCĐ phục vụ cho quá trình sản xuất kinh doanh có chứng từ hợp pháp",
+          ],
+          a: 3,
+        },
+        {
+          q: "113. Khoản chi trang phục bằng tiền có chứng từ hợp pháp được tính vào chi phí được trừ bị khống chế tối đa không quá",
+          o: [
+            "A. 10.000.000₫/người/năm",
+            "B. 10.000.000₫/người/tháng",
+            "C. 5.000.000₫/người/năm",
+            "D. 5.000.000₫/người/tháng",
+          ],
+          a: 2,
+        },
+        {
+          q: "114. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Nhập khẩu 2.000 chai rượu, giá tính thuế NK: 0,8 triệu đồng/chai. Thuế NK của rượu: 800 triệu đồng; thuế TTĐB của rượu nhập khẩu: 840 triệu đồng; thuế GTGT của rượu nhập khẩu: 324 triệu đồng.\n- Doanh nghiệp đã bán 1.800 chai, giá bán chưa thuế GTGT: 3 triệu đồng/chai. Giá vốn của số lượng rượu tiêu thụ làm cơ sở tính chi phí được trừ khi xác định thuế TNDN trong năm tính thuế là",
+          o: [
+            "A. 2.916 triệu đồng",
+            "B. 3.240 triệu đồng",
+            "C. 3.207,6 triệu đồng",
+            "D. 3.564 triệu đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "115. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\nDoanh thu bán hàng: 200.000 triệu đồng, trong đó:\n- Doanh thu hàng xuất khẩu 80.000 triệu đồng\n- Trợ giá hàng xuất khẩu: 2.000 triệu đồng\n- Phụ thu ngoài giá bán: 500 triệu đồng\nDoanh thu để tính thu nhập chịu thuế TNDN là:",
+          o: [
+            "A. 82.500 triệu đồng",
+            "B. 202.500 triệu đồng",
+            "C. 200.500 triệu đồng",
+            "D. 202.000 triệu đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "116. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Doanh thu tiêu thụ sản phẩm: 2.000 triệu đồng\nChi phí phân bổ cho số sản phẩm tiêu thụ: 1.500 triệu đồng, trong đó:\n+ Chi phí xử lý nước thải: 100 triệu đồng.\n+ Chi đầu tư xây dựng nhà kho: 300 triệu đồng.\n- Thuế suất thuế TNDN: 20%. Các khoản chi nói trên đều có hoá đơn, chứng từ hợp pháp và thanh toán không dùng tiền mặt. Các chi phí còn lại đều được trừ theo quy định của pháp luật.\nThuế TNDN doanh nghiệp phải nộp trong năm là:",
+          o: [
+            "A. 100 triệu đồng",
+            "B. 180 triệu đồng",
+            "C. 120 triệu đồng",
+            "D. 160 triệu đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "117. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Doanh thu tiêu thụ sản phẩm: 5.000 triệu đồng\n- Chi phí phân bổ cho số sản phẩm tiêu thụ: 3.500 triệu đồng, trong đó:\n+ Trích dự phòng nợ phải thu khó đòi: 100 triệu đồng\n+ Chi đào tạo tay nghề cho công nhân: 200 triệu đồng\n- Thu nhập được chia từ hoạt động liên doanh trong nước (chưa nộp thuế TNDN tại nơi góp vốn): 300 triệu đồng.\n- Thuế suất thuế TNDN: 20%. Trong năm không phát sinh nợ quá hạn nào. Số dư trên tài khoản dự phòng nợ phải thu khó đòi tại thời điểm khóa sổ kế toán năm bằng không. Các khoản chi đều có hóa đơn, chứng từ hợp pháp và thanh toán không dùng tiền mặt. Các chi phí còn lại đều được trừ theo quy định của pháp luật.\nThuế TNDN doanh nghiệp phải nộp trong năm là:",
+          o: [
+            "A. 420 triệu đồng",
+            "B. 400 triệu đồng",
+            "C. 380 triệu đồng",
+            "D. 360 triệu đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "118. Một doanh nghiệp trong năm tính thuế kê khai chi phí tính thuế TNDN là: 3.000 triệu đồng, trong đó:\nLãi vay vốn sản xuất kinh doanh (vay của công nhân viên trong doanh nghiệp có chứng từ hợp pháp và thanh toán không dùng tiền mặt): 300 triệu đồng.\n- Lãi suất vay vốn của công nhân viên: 12%/năm. Lãi suất cơ bản do NHNN Việt Nam công bố tại thời điểm sử dụng tiền vay: 6,4%/ năm. Các khoản chi phí còn lại đều được trừ theo quy định của pháp luật.\nChi phí được trừ của doanh nghiệp trong năm tính thuế là:",
+          o: [
+            "A. 3.000 triệu đồng",
+            "B. 2.940 triệu đồng",
+            "C. 2.900 triệu đồng",
+            "D. 2.700 triệu đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "119. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Doanh thu bán hàng: 5.000 triệu đồng\n- Doanh nghiệp kê khai chi phí tính thuế TNDN (có hóa đơn, chứng từ hợp pháp và thanh toán không dùng tiền mặt theo quy định của pháp luật): 4.000 triệu đồng, trong đó: chỉ thưởng sáng kiến không có quy chế quy định về thưởng sáng kiến: 200 triệu đồng; chi bảo vệ môi trường: 50 triệu đồng.\n- Thu từ tiền phạt vi phạm hợp đồng kinh tế: 100 triệu đồng. Doanh nghiệp không bị phạt vi phạm hợp đồng kinh tế.\n- Thu nhập từ hoạt động liên doanh trong nước (đã nộp thuế TNDN tại nơi góp vốn): 200 triệu đồng.\nThu nhập tính thuế của doanh nghiệp trong năm là:",
+          o: [
+            "A. 1.500 triệu đồng",
+            "B. 1.400 triệu đồng",
+            "C. 1.300 triệu đồng",
+            "D. 1.250 triệu đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "120. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Doanh thu bán hàng: 1.000 triệu đồng\n- Chi phí doanh nghiệp kê khai: 600 triệu đồng, trong đó:\n+ Chi đóng góp hình thành nguồn kinh phí quản lý cho cấp trên: 30 triệu đồng.\n+ Hỗ trợ xây dựng trường học được nhà nước cho phép thành lập: 20 triệu đồng.\nCác khoản chi còn lại đều được trừ theo quy định của pháp luật. Tất cả các khoản chỉ đều có hoá đơn, chứng từ hợp pháp và thanh toán không dùng tiền mặt.\n- Thu nhập từ hoạt động liên kết kinh tế trong nước: 100 triệu đồng (đây là thu nhập được chia sau khi bên liên kết đã nộp thuế TNDN với thuế suất: 10%).\n- Thuế suất thuế TNDN: 20%.\nThuế TNDN doanh nghiệp phải nộp trong năm là:",
+          o: [
+            "A. 86 triệu đồng",
+            "B. 90 triệu đồng",
+            "C. 91 triệu đồng",
+            "D. 95 triệu đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "121. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Thu nhập chịu thuế từ hoạt động kinh doanh chính: 1.000 triệu đồng.\n- Thu nhập được chia từ nước ngoài sau khi nộp thuế cho nước ngoài với thuế suất 10%: 180 triệu đồng\n- Chênh lệch mua bán ngoại tệ: 100 triệu đồng\nThu nhập chịu thuế của doanh nghiệp trong năm là:",
+          o: [
+            "A. 1.200 triệu đồng",
+            "B. 1.300 triệu đồng",
+            "C. 1.280 triệu đồng",
+            "D. 1.180 triệu đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "122. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Doanh thu tính thuế: 2.000 triệu đồng, trong đó doanh thu chịu thuế TTĐB: 650 triệu đồng với thuế suất thuế TTĐB 30%.\n- Các chi phí về thuế doanh nghiệp kê khai:\n+ Thuế GTGT phải nộp của hàng bán ra: 200 triệu đồng.\n+ Thuế GTGT của hàng hoá, dịch vụ mua vào để sản xuất hàng hóa không chịu thuế GTGT không được khấu trừ: 20 triệu đồng.\n+ Thuế môn bài, tiền thuê đất: 30 triệu đồng.\nChi phí về thuế, phí tính vào chi phí được trừ khi xác định thuế TNDN của doanh nghiệp là:",
+          o: [
+            "A. 400 triệu đồng",
+            "B. 250 triệu đồng",
+            "C. 200 triệu đồng",
+            "D. 50 triệu đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "123. Một doanh nghiệp trong năm tính thuế có số liệu kê khai chi phí về thuế, phí: 1.000 triệu đồng, trong đó:\n- Thuế TTĐB của hàng hoá, dịch vụ mua vào: 200 triệu đồng\n- Thuế GTGT của hàng hoá xuất khẩu không đủ điều kiện để khấu trừ: 100 triệu đồng do đã có xác nhận thực xuất nhưng không thanh toán qua ngân hàng\n- Thuế GTGT đầu vào đã được khấu trừ: 300 triệu đồng\nCác khoản thuế, phí còn lại không kể trên đều được trừ.\nChi phí về thuế, phí tính vào chi phí được trừ khi xác định thuế TNDN của doanh nghiệp là:",
+          o: [
+            "A. 500 triệu đồng",
+            "B. 700 triệu đồng",
+            "C. 600 triệu đồng",
+            "D. 400 triệu đồng",
+          ],
+          a: 0,
+        },
+        {
+          q: "124. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\nNhập khẩu nguyên liệu, giá tính thuế nhập khẩu: 600 triệu đồng; thuế nhập khẩu: 60 triệu đồng; thuế GTGT của nguyên liệu nhập khẩu: 66 triệu đồng\n- Toàn bộ số nguyên liệu này dùng để sản xuất số sản phẩm tiêu thụ trong năm, trong đó 1/3 nguyên liệu dùng để sản xuất sản phẩm không chịu thuế GTGT.\nChi phí nguyên liệu tính vào chi phí được trừ của doanh nghiệp là:",
+          o: [
+            "A. 726 triệu đồng",
+            "B. 682 triệu đồng",
+            "C. 660 triệu đồng",
+            "D. 484 triệu đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "125. Một doanh nghiệp trong năm tính thuế N có tài liệu sau: - Tổng tiền lương phải trả trên hợp đồng lao động của năm N là 36 tỷ đồng.\n- Tổng tiền lương đã trả tính đến hết thời hạn nộp hồ sơ quyết toán thuế năm N là 31 tỷ đồng, trong đó, 30 tỷ đồng là tiền lương của năm N được trả vào năm N và 3 tháng đầu năm N + 1 và 1 tỷ đồng là tiền lương còn nợ của năm N trả vào năm N.\n- Khoản chi tiền lương của doanh nghiệp có đủ chứng từ hợp pháp. Doanh nghiệp có trích lập quỹ lương dự phòng ở mức tối đa theo quy định của pháp luật. Doanh nghiệp không bị lỗ khi trích lập quỹ lương dự phòng.\nChi phí tiền lương, tiền công được trừ năm N của doanh nghiệp khi tính thuế TNDN là:",
+          o: [
+            "A. 36 tỷ đồng",
+            "B. 35,1 tỷ đồng",
+            "C. 31 tỷ đồng",
+            "D. 30 tỷ đồng",
+          ],
+          a: 1,
+        },
+        {
+          q: "126. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\n- Doanh thu tiêu thụ sản phẩm: 2.000 triệu đồng\nChi phí doanh nghiệp kê khai: 1.400 triệu đồng, trong đó:\n+ Phạt nộp chậm thuế: 150 triệu đồng\n+ Lãi vay vốn sản xuất kinh doanh vay của ngân hàng 100 triệu đồng\n+ Chênh lệch đánh giá lại nợ phải thu bằng ngoại tệ vào thời điểm khóa sổ kế toán năm: 50 triệu đồng.\n- Thu phạt vi phạm hợp đồng kinh tế: 200 triệu đồng. Doanh nghiệp không bị phạt vi phạm hợp đồng kinh tế. Doanh nghiệp đã góp đủ vốn điều lệ. Thu nhập chịu thuế của doanh nghiệp trong năm là:",
+          o: [
+            "A. 850 triệu đồng",
+            "B. 800 triệu đồng",
+            "C. 1.000 triệu đồng",
+            "D. 950 triệu đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "127. Một công ty cổ phần trong năm tính thuế có tài liệu sau: - Doanh thu tiêu thụ sản phẩm: 2.000 triệu đồng\n- Chi phí doanh nghiệp kê khai: 1.400 triệu đồng, trong đó:\n+ Tiền lương công nhân viên có chứng từ hợp pháp: 400 triệu đồng\n+ Thù lao trả cho các sáng lập viên doanh nghiệp nhưng không tham gia điều hành doanh nghiệp có chứng từ hợp pháp: 50 triệu đồng\n+ Chi nghiên cứu khoa học có chứng từ hợp pháp: 100 triệu đồng\n+ Thuế nhà thầu nước ngoài theo quy định tại hợp đồng là giá đã bao gồm thuế (thuế nhà thầu do bên nước ngoài chịu): 120 triệu đồng\nDoanh nghiệp không trích lập quỹ nghiên cứu khoa học và phát triển công nghệ. Các khoản chi của doanh nghiệp đều thanh toán không dùng tiền mặt theo quy định pháp luật.\nThu nhập tính thuế của doanh nghiệp trong năm là:",
+          o: [
+            "A. 600 triệu đồng",
+            "B. 650 triệu đồng",
+            "C. 770 triệu đồng",
+            "D. 870 triệu đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "128. Một doanh nghiệp trong năm tính thuế có tài liệu sau:\nThu nhập chịu thuế của hoạt động kinh doanh chính: 1.000 triệu đồng\n- Lãi bán hàng trả góp: 200 triệu\nThu nhập từ hoạt động liên doanh trong nước: 160 triệu đồng (đây là thu nhập còn lại sau khi nộp thuế TNDN với thuế suất 20% tại nơi góp vốn).\nThu nhập tính thuế của doanh nghiệp trong năm là:",
+          o: [
+            "A. 1.360 triệu đồng",
+            "B. 1.400 triệu đồng",
+            "C. 1.160 triệu đồng",
+            "D. 1.200 triệu đồng",
+          ],
+          a: 3,
+        },
+        {
+          q: "129. Một công ty cổ phần có chi phí tiền lương (có đủ chứng từ hợp pháp) phân bổ cho doanh thu tính thuế năm là 2.500 triệu đồng, trong đó:\n- Tiền lương của giám đốc điều hành: 100 triệu đồng;\n- Tiền lương các sáng lập viên doanh nghiệp nhưng không tham gia điều hành doanh nghiệp: 200 triệu đồng.\nThuế thu nhập cá nhân nộp thay cho người lao động (Hợp đồng lao động quy định lương đã bao gồm thuế, doanh nghiệp trừ thuế TNCN trước khi trả lương cho người lao động): 80.\nChi phí tiền lương được trừ trong năm tính thuế là:",
+          o: [
+            "A. 2.120 triệu đồng",
+            "B. 2.200 triệu đồng",
+            "C. 2.220 triệu đồng",
+            "D. 2.300 triệu đồng",
+          ],
+          a: 2,
+        },
+        {
+          q: "130. Tại một doanh nghiệp sản xuất kinh doanh trong năm tính thuế TNDN có tài liệu sau (đơn vị tiền: triệu đồng):\n- Doanh thu tiêu thụ sản phẩm: 2.000\n- Chi phí phân bổ cho số sản phẩm tiêu thụ: 1.500, trong\n+ Chi đầu tư xây dựng sân tennis: 200\n+ Lãi vay vốn phục vụ cho sản xuất kinh doanh (vay của công nhân viên trong doanh nghiệp 120 với lãi suất 12%/ năm). Lãi suất cơ bản do NHNN công bố tại thời điểm vay 7%/ năm.\n+ Tài trợ thiết bị y tế cho Bệnh viện Tràng An: 100\nThu nhập nhận được từ góp vốn liên doanh trong nước (bên nhận góp vốn đã nộp thuế TNDN): 100\nDoanh nghiệp áp dụng thuế suất phổ thông. Các khoản chi của DN đều có hoá đơn, chứng từ hợp pháp và có chứng từ thanh toán không dùng tiền mặt. Các chi phí còn lại được trừ khi xác định TNCT. Doanh nghiệp đã góp đủ vốn điều lệ.\nThuế TNDN doanh nghiệp phải nộp trong năm (triệu đồng):",
+          o: ["A. 140", "B. 143", "C. 160", "D. 163"],
+          a: 1,
+        },
+        {
+          q: "131. Một doanh nghiệp trong năm tính thuế 20XX có tài liệu sau:\n- Chi phí tiền lương phải trả của năm 20XX theo hợp đồng lao động: 25,2 tỷ đồng.\n- Chi phí tiền lương của năm 20XX thực tế đã trả tính đến hết thời hạn nộp hồ sơ quyết toán thuế năm 20XX là 24 tỷ đồng.\n- Các khoản chi phúc lợi trực tiếp cho người lao động: 2,5 tỷ đồng.\nCác khoản chi nói trên của doanh nghiệp đều có đủ hóa đơn, chứng từ hợp pháp. Khoản chi phúc lợi trực tiếp cho người lao động được trừ khi xác định thuế TNDN năm 20XX của doanh nghiệp (tỷ đồng):",
+          o: ["A. 2,5", "B. 2,1", "C. 2,0", "D. 0"],
+          a: 2,
+        },
+        {
+          q: "132. Một doanh nghiệp trong năm tính thuế TNDN có tài liệu sau (đơn vị tiền: triệu đồng):\n- Doanh thu tiêu thụ sản phẩm: 40.000\nChi phí xác định TNCT doanh nghiệp kê khai: 35.000, trong đó:\n+ Chi phí thuê TSCĐ trả trước cho 4 năm: 400\n+ Chi trang phục bằng tiền: 120\n+ Chi mua bảo hiểm nhân thọ cho người lao động: 960\nCác khoản chỉ còn lại được trừ khi xác định TNCT.\n- Doanh nghiệp áp dụng thuế suất phổ thông. Các khoản chi của DN có hoá đơn, chứng từ hợp pháp và thanh toán không dùng tiền mặt theo quy định của pháp luật. Doanh nghiệp có 20 người lao động.\nThuế TNDN phải nộp trong năm tính thuế (triệu đồng):",
+          o: ["A. 1.060", "B. 1.064", "C. 1.108", "D. 1.112"],
+          a: 3,
+        },
+        {
+          q: "133. Một công ty cổ phần trong năm tính thuế TNDN có tài liệu sau (đơn vị tiền: triệu đồng):\n- Doanh thu tiêu thụ sản phẩm: 20.000\n- Chi phí xác định TNCT công ty kê khai 16.000. Trong đó:\n+ Tiền lương trả cho sáng lập viên công ty trực tiếp điều hành sản xuất kinh doanh 200\n+ Chi trả lãi vay tương ứng với vốn điều lệ còn thiếu theo tiến độ góp vốn: 100\n+ Chi tài trợ làm nhà tình nghĩa cho người nghèo đúng đối tượng quy định của Bộ Lao động thương binh và xã hội: 100\n+ Chi đầu tư xây dựng kho chứa hàng: 300\nCác khoản chi còn lại được trừ khi xác định TNCT\n- Thuế suất thuế TNDN 20%. Các khoản chi của DN có hoá đơn, chứng từ hợp pháp và có chứng từ thanh toán không dùng tiền mặt theo quy định của pháp luật.\nThuế TNDN phải nộp trong năm (triệu đồng):",
+          o: ["A. 800", "B. 880", "C. 920", "D. 940"],
+          a: 1,
+        },
+        {
+          q: "134. Một doanh nghiệp trong năm tính thuế TNDN có tài liệu sau (đơn vị tiền: triệu đồng):\n- Doanh thu tiêu thụ sản phẩm: 50.000\n- Chi phí doanh nghiệp kê khai để xác định TNCT: 40.000, trong đó:\n+ Chi ủng hộ lũ quét qua UBMT tổ quốc tỉnh: 100\n+ Chi khấu hao TSCĐ đã khấu hao hết giá trị: 50\n+ Chi mua thẻ hội viên sân golf cho các thành viên Ban giám đốc công ty: 50\n+ Chi ủng hộ hoạt động của đoàn thanh niên địa phương nơi doanh nghiệp đóng trụ sở: 100\nCác khoản chỉ còn lại được trừ khi xác định TNCT.\n- Doanh nghiệp áp dụng thuế suất phổ thông. Các khoản chi của doanh nghiệp có hoá đơn, chứng từ hợp pháp và thanh toán không dùng tiền mặt. Thuế TNDN phải nộp trong năm (triệu đồng):",
+          o: ["A. 2.000", "B. 2.020", "C. 2.040", "D. 2.060"],
+          a: 2,
+        },
+        {
+          q: "135. Doanh nghiệp A có trụ sở chính trên địa bàn Hà Nội, B là đơn vị phụ thuộc của A có trụ sở trên địa bàn Tỉnh Hà Nam. A và B đăng ký thuế TNDN theo cách nào;",
+          o: [
+            "A. Chỉ có A phải đăng ký thuế TNDN tại Cơ quan thuế Hà Nội",
+            "B. Cả A và B đều phải đăng ký thuế tại Cơ quan thuế Hà Nội",
+            "C. A đăng ký thuế tại Cơ quan thuế Hà Nội, B đăng ký thuế tại Cơ quan thuế Hà Nam",
+            "D. A đăng ký thuế tại Hà Nội, B đăng ký thuế tại cơ quan thuế Hà Nội và Hà Nam.",
+          ],
+          a: 2,
+        },
+        {
+          q: "136. Doanh nghiệp A có trụ sở chính trên địa bàn Hà Nội, B là đơn vị sản xuất phụ thuộc của A có trụ sở trên địa bàn tỉnh Hà Nam. A và B thực hiện nghĩa vụ kê khai, nộp thuế, quyết toán thuế TNDN theo cách nào:",
+          o: [
+            "A. A kê khai, nộp thuế, quyết toán thuế TNDN tại Hà Nội đối với các hoạt động kinh doanh do A thực hiện; B kê khai, nộp thuế, quyết toán thuế TNDN tại Hà Nam đối với các hoạt động kinh doanh tại Hà Nam;",
+            "B. A kê khai, nộp thuế, quyết toán thuế TNDN tại Hà Nội đối với các hoạt động kinh doanh của A và của B; đồng thời, A phải nộp thuế TNDN cho cơ quan thuế Hà Nam theo tỷ lệ chi phí của B trên chi phí của toàn doanh nghiệp.",
+            "C. B nộp thuế TNDN theo tỷ lệ tại Hà Nam, A kê khai, nộp thuế, quyết toán thuế TNDN tại Hà Nội đối với các hoạt động kinh doanh do A thực hiện, sau đó trừ đi phần B đã nội ở Nam;",
+            "D. Cả A và B đều có nghĩa vụ kê khai, nộp thuế, quyết toán thuế tại Hà Nội.",
+          ],
+          a: 1,
+        },
+        {
+          q: "137. Thời hạn tạm nộp thuế TNDN quý IV năm N chậm nhất vào ngày:",
+          o: [
+            "A. 31/12/năm N",
+            "B. 30/1/năm N+1",
+            "C. 31/3/năm N+1",
+            "D. 30/4/năm N+1",
+          ],
+          a: 0,
+        },
+        {
+          q: "138. Thuế thu nhập cá nhân thuộc loại thuế:",
+          o: ["A. Gián thu", "B. Tiêu dùng", "C. Tài sản", "D. Trực thu"],
+          a: 3,
+        },
+        {
+          q: "139. Thuế thu nhập cá nhân là loại thuế có độ nhạy cảm cao, vì :",
+          o: [
+            "A. Liên quan trực tiếp đến lợi ích của người trả thuế",
+            "B. Liên quan đến cách tính thuế",
+            "C. Liên quan đến dân số",
+            "D. Liên quan đến chế độ xã hội",
+          ],
+          a: 0,
+        },
+        {
+          q: "140. Thuế thu nhập cá nhân không bóp méo giá cả hàng hoá (dịch vụ) vì:",
+          o: [
+            "A. Nó làm giảm thu nhập của cá nhân",
+            "B. Nó ảnh hưởng đến cầu có khả năng thanh toán của cá nhân",
+            "C. Nó không cấu thành trong giá cả của hàng hoá (dịch vụ)",
+            "D. Nó cấu thành trong giá cả của hàng hoá (dịch vụ)",
+          ],
+          a: 2,
+        },
+        {
+          q: "141. Theo cơ sở “cư trú”, các cá nhân cư trú ở một nước phải nộp thuế tại nước đó cho mọi khoản thu nhập chịu thuế:",
+          o: [
+            "A. Phát sinh ở nước đó",
+            "B. Phát sinh ở nước ngoài",
+            "C. Phát sinh ở cả trong nước và cả ở nước ngoài",
+            "D. Phát sinh trong thời gian cư trú",
+          ],
+          a: 2,
+        },
+        {
+          q: "142. Theo quy định hiện hành của Luật thuế TNCN, giảm trừ gia cảnh được áp dụng đối với:",
+          o: [
+            "A. Thu nhập từ đầu tư của cá nhân cư trú",
+            "B. Thu nhập từ bản quyền của cá nhân cư trú",
+            "C. Thu nhập từ tiền lương của cá nhân không cư trú",
+            "D. Thu nhập từ tiền lương của cá nhân cư trú",
+          ],
+          a: 3,
+        },
+        {
+          q: "143. Thuế suất thuế TNCN đối với tiền lương, tiền công của cá nhân cư trú theo Luật thuế TNCN hiện hành của Việt Nam là loại thuế suất:",
+          o: [
+            "A. Luỹ tiến toàn phần",
+            "B. Luỹ tiến từng phần",
+            "C. Tỷ lệ",
+            "D. Cố định",
+          ],
+          a: 1,
+        },
+        {
+          q: "144. Phương pháp khấu trừ tại nguồn trong quản lý thuế thu nhập cá nhân là hình thức:",
+          o: [
+            "A. Quyết toán thuế",
+            "B. Nộp thuế chính thức",
+            "C. Tạm thu thuế",
+            "D. Tùy theo từng trường hợp có thể là tạm thu hoặc thu chính thức",
+          ],
+          a: 3,
+        },
+        {
+          q: "145. Thuế thu nhập cá nhân được xếp cùng loại với sắc thuế nào dưới đây:",
+          o: [
+            "A. Thuế GTGT",
+            "B. Thuế TTĐB",
+            "C. Thuế bảo vệ môi trường",
+            "D. Thuế TNDN",
+          ],
+          a: 3,
+        },
+        {
+          q: "146. Luật Thuế thu nhập cá nhân của Việt Nam được Quốc hội thông qua vào năm 2007 có hiệu lực thi hành kể từ ngày 1/1 năm:",
+          o: ["A. 2008", "B. 2009", "C. 2010", "D. 2011"],
+          a: 0,
+        },
+        {
+          q: "147. Loại thu nhập nào của cá nhân cư trú được áp dụng giảm trừ gia cảnh theo quy định hiện hành của Luật thuế TNCN:",
+          o: [
+            "A. Thu nhập từ chuyển nhượng vốn",
+            "B. Thu nhập từ chuyển nhượng chứng khoán",
+            "C. Thu nhập từ tiền lương, tiền công",
+            "D. Thu nhập từ nhượng quyền thương mại",
+          ],
+          a: 2,
+        },
+        {
+          q: "148. Theo quy định pháp luật hiện hành, đối tượng nộp thuế thu nhập cá nhân ở nước ta là:",
+          o: [
+            "A. Cá nhân cư trú có thu nhập chịu thuế",
+            "B. Cá nhân cư trú và không cư trú",
+            "C. Cá nhân cư trú có thu nhập chịu thuế và cá nhân không cư trú có thu nhập chịu thuế",
+            "D. Cá nhân không cư trú có thu nhập chịu thuế",
+          ],
+          a: 2,
+        },
+        {
+          q: "149. Theo quy định pháp luật hiện hành, mức giảm trừ cho bản thân người nộp thuế là (triệu đồng/tháng):",
+          o: ["A. 7", "B. 8", "C. 9", "D. 10"],
+          a: 2,
+        },
+        {
+          q: "150. Theo quy định pháp luật hiện hành, mức giảm trừ cho mỗi người phụ thuộc mà người nộp thuế có trách nhiệm nuôi dưỡng là (triệu đồng/tháng):",
+          o: ["A. 2,2", "B. 3,0", "C. 3,6", "D. 4,0"],
+          a: 2,
+        },
+        {
+          q: "151. Theo quy định pháp luật hiện hành, khoản thu nhập nào sau đây được trừ khi xác định thu nhập chịu thuế của cá nhân:",
+          o: [
+            "A. Phụ cấp đặc thù nghề nghiệp theo quy định của pháp luật",
+            "B. Tiền thưởng tăng năng suất lao động",
+            "C. Tiền thưởng đột xuất nhân ngày lễ",
+            "D. Thù lao quản lý từ việc tham gia hội đồng quản trị công ty",
+          ],
+          a: 3,
+        },
+        {
+          q: "152. Khoản thu nhập nào sau đây được miễn thuế TNCN theo quy định pháp luật hiện hành:",
+          o: [
+            "A. Lãi cho các doanh nghiệp vay vốn",
+            "B. Lãi tiền gửi tiết kiệm ngân hàng",
+            "C. Lãi cho các cá nhân khác vay vốn",
+            "D. Toàn bộ tiền lương làm việc ngoài giờ hành chính",
+          ],
+          a: 3,
+        },
+        {
+          q: "153. Thu nhập tính thuế đối với thu nhập từ trúng thưởng",
+          o: [
+            "A. Toàn bộ tiền trúng thưởng",
+            "B. Số tiền trúng thưởng vượt trên 5 triệu đồng/lần",
+            "C. Số tiền trúng thưởng vượt trên 10 triệu đồng/lần",
+            "D. Số tiền trúng thưởng vượt trên 15 triệu đồng/lần",
+          ],
+          a: 2,
+        },
+        {
+          q: "154. Thu nhập tính thuế đối với thu nhập từ chuyển nhượng vốn là:",
+          o: [
+            "A. Toàn bộ tiền lãi từ chuyển nhượng vốn",
+            "B. Số tiền lãi từ chuyển nhượng vốn vượt trên 5 triệu đồng/lần",
+            "C. Số tiền lãi từ chuyển nhượng vốn vượt trên 10 triệu đồng/lần",
+            "D. Số tiền lãi từ chuyển nhượng vốn vượt trên 15 triệu đồng/lần",
+          ],
+          a: 0,
+        },
+        {
+          q: "155. Biểu thuế TNCN áp dụng đối với thu nhập từ tiền lương, tiền công hiện hành ở Việt Nam có:",
+          o: [
+            "A. 5 mức thuế suất",
+            "B. 6 mức thuế suất",
+            "C. 7 mức thuế suất",
+            "D. 8 mức thuế suất",
+          ],
+          a: 2,
+        },
+        {
+          q: "156. Thuế suất thuế TNCN áp dụng đối với thu nhập từ chuyển nhượng bất động sản theo quy định pháp luật hiện hành của Việt Nam là:",
+          o: [
+            "A. 0,5%/doanh thu",
+            "B. 1%/doanh thu",
+            "C. 2%/doanh thu",
+            "D. 3%/doanh thu",
+          ],
+          a: 2,
+        },
+        {
+          q: "157. Mức thuế suất thuế TNCN cao nhất trong biểu thuế TNCN hiện hành của Việt Nam là:",
+          o: ["A. 35%", "B. 40%", "C. 45%", "D. 50%"],
+          a: 0,
+        },
+        {
+          q: "158. Thuế suất thuế TNCN áp dụng đối với thu nhập từ chuyển nhượng vốn của cá nhân không cư trú là:",
+          o: [
+            "A. 0,1%/giá chuyển nhượng nhượng",
+            'B. 0,2"%/ giá chuyển',
+            "C. 0,5%/ giá chuyển nhượng",
+            "D. 1%/ giá chuyển nhượng",
+          ],
+          a: 0,
+        },
+        {
+          q: "159. Theo quy định pháp luật hiện hành, để tính số thuế TNCN phải nộp đối với thu nhập từ tiền lương, tiền công của một cá nhân cư trú có thu nhập tính thuế 50 triệu đồng/tháng thì cần sử dụng:",
+          o: [
+            "A. 2 mức thuế suất trong biểu thuế.",
+            "B. 3 mức thuế suất trong biểu thuế.",
+            "C. 4 mức thuế suất trong biểu thuế.",
+            "D. 5 mức thuế suất trong biểu thuế.",
+          ],
+          a: 3,
+        },
+        {
+          q: "160. Theo quy định pháp luật hiện hành, mức thuế suất 20% được áp dụng cho thu nhập từ tiền lương, tiền công của cá nhân cư trú có thu nhập tính thuế một tháng từ:",
+          o: [
+            "A. Trên 10 triệu đồng đến 18 triệu đồng.",
+            "B. Trên 18 triệu đồng đến 32 triệu đồng.",
+            "C. Trên 32 triệu đồng đến 52 triệu đồng.",
+            "D. Trên 52 triệu đồng đến 80 triệu đồng.",
+          ],
+          a: 1,
+        },
+        {
+          q: "161. Trong năm tính thuế, người nước ngoài là đối tượng cư trú theo quy định pháp luật hiện hành về thuế TNCN nếu:",
+          o: [
+            "A. Tổng số ngày có mặt ở Việt Nam là 163 và nhà đi thuê để ở theo hợp đồng có thời hạn 2 tháng",
+            "B. Tổng số ngày có mặt ở Việt Nam là 182 và nhà đi thuê để ở theo hợp đồng có thời hạn 1 tháng",
+            "C. Tổng số ngày có mặt ở Việt Nam là 182 và nhà đi thuê để ở theo hợp đồng có thời hạn 3 tháng",
+            "D. Tổng số ngày có mặt ở Việt Nam là 182 và nhà đi thuê để ở theo hợp đồng có thời hạn 183 ngày",
+          ],
+          a: 3,
+        },
+        {
+          q: "162. Trong năm tính thuế, một cá nhân được coi là đối tượng cư trú theo quy định hiện hành về thuế TNCN nếu:",
+          o: [
+            "A. Có nhà đi thuê để ở theo hợp đồng thuê có thời hạn 4 tháng để ở theo hợp đồng thuê có thời hạn 5 tháng",
+            "B. Có nhà đi thuê",
+            "C. Tổng số ngày có mặt ở Việt Nam là 182",
+            "D. Tổng số ngày có mặt ở Việt Nam là 183",
+          ],
+          a: 3,
+        },
+        [
+          {
+            q: "163. Một cá nhân chuyển giao công nghệ tại Việt Nam và thu được 40 triệu đồng tiền bản quyền theo một hợp đồng chuyển giao công nghệ đã ký kết, thu nhập tính thuế TNCN đối với thu nhập từ bản quyền của cá nhân này là:",
+            o: [
+              "A. 10 triệu đồng",
+              "B. 20 triệu đồng",
+              "C. 30 triệu đồng",
+              "D. 40 triệu đồng",
+            ],
+            a: 3,
+          },
+          {
+            q: "164. Một cá nhân chuyển giao công nghệ tại Việt Nam và thu được 70 triệu đồng tiền bản quyền theo một hợp đồng chuyển giao công nghệ đã ký kết, thuế TNCN phải nộp đối với thu nhập từ bản quyền của cả nhân này là:",
+            o: [
+              "A. 3 triệu đồng",
+              "B. 3,5 triệu đồng",
+              "C. 6 triệu đồng",
+              "D. 7 triệu đồng",
+            ],
+            a: 1,
+          },
+          {
+            q: "165. Một cá nhân được giải thưởng từ một cuộc thị trên truyền hình với số tiền 25 triệu đồng, thuế TNCN phải nộp và được Đài truyền hình khấu trừ để nộp cho NSNN đối với thu nhập trúng thưởng của cá nhân này là:",
+            o: [
+              "A. 750.000 đồng",
+              "B. 1.250.000 đồng",
+              "C. 1.500.000 đồng",
+              "D. 2.500.000 đồng",
+            ],
+            a: 3,
+          },
+          {
+            q: "166. Một cá nhân có thu nhập từ lãi tiền gửi ngân hàng trong năm tính thuế là 40 triệu đồng, thuế TNCN phải nộp đối với khoản thu nhập này là (triệu đồng):",
+            o: ["A. 0", "B. 1,5", "C. 2", "D. 3"],
+            a: 2,
+          },
+          {
+            q: "167. Một cá nhân được nhận cổ tức trong năm tính thuế là 40 triệu đồng, thuế TNCN phải nộp đối với khoản thu nhập này là (triệu đồng):",
+            o: ["A. 0", "B. 1,5", "C. 2", "D. 3"],
+            a: 2,
+          },
+          {
+            q: "168. Thu nhập từ tiền lương phát sinh tại Việt Nam của cá nhân không cư trú được áp dụng với mức thuế suất:",
+            o: ["A. 10%", "B. 15%", "C. 20%", "D. 25%"],
+            a: 2,
+          },
+          {
+            q: "169. Một cá nhân cư trú không có người phụ thuộc trong tháng tính thuế có thu nhập chịu thuế từ tiền lương, tiền công sau khi trừ phí bảo hiểm bắt buộc là 60 triệu đồng. Số thuế TNCN mà cá nhân này phải tạm nộp trong tháng tính thuế (ngàn đồng) là:",
+            o: ["A. 8.250", "B. 9.500", "C. 10.000", "D. 12.500"],
+            a: 1,
+          },
+        ],
       ];
-
-      const STORAGE_KEY = "vocabbox_toeic_v3";
-      let data = [];
-      let quizQueue = [];
-      let currentCardIndex = 0;
-      let isFlipped = false;
+      let queue = [];
+      let currentIdx = 0;
       let score = 0;
 
-      // DOM Elements
-      const listEl = document.getElementById("list");
-      const countEl = document.getElementById("count");
-      const flashcardView = document.getElementById("flashcardView");
-      const testView = document.getElementById("testView");
-      const fcFront = document.getElementById("fcFront");
-      const fcBack = document.getElementById("fcBack");
-      const fcProgress = document.getElementById("fcProgress");
-      const autoSpeakCheckbox = document.getElementById("autoSpeak");
-
-      // Init
-      loadData();
-      renderList();
-
-      // --- LOGIC ---
-
-      function loadData() {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-          data = JSON.parse(stored);
-        } else {
-          data = JSON.parse(JSON.stringify(TOEIC_DATA));
-          saveData();
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
         }
+        return arr;
       }
 
-      function saveData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        renderList();
-      }
-
-      function renderList() {
-        const filter = document.getElementById("search").value.toLowerCase();
-        listEl.innerHTML = "";
-        let count = 0;
-        data.forEach((item, index) => {
-          if (
-            filter &&
-            !item.key.toLowerCase().includes(filter) &&
-            !item.val.toLowerCase().includes(filter)
-          )
-            return;
-          const div = document.createElement("div");
-          div.className = "item";
-          div.innerHTML = `
-            <div class="item-content">
-              <div class="key-text">${escapeHtml(item.key)}</div>
-              <div class="val-text">${escapeHtml(item.val)}</div>
-            </div>
-            <button class="ghost" style="padding:4px 8px; font-size:12px" onclick="deleteItem(${index})">✕</button>
-          `;
-          listEl.appendChild(div);
-          count++;
-        });
-        countEl.textContent = count;
-      }
-
-      function deleteItem(index) {
-        if (confirm("Xóa từ này?")) {
-          data.splice(index, 1);
-          saveData();
-        }
-      }
-
-      function resetToToeic() {
-        if (confirm(" ")) {
-          data = JSON.parse(JSON.stringify(TOEIC_DATA));
-          saveData();
-          alert("Đã nạp lại dữ liệu gốc!");
-        }
-      }
-
-      function clearAll() {
-        if (confirm("Xóa toàn bộ từ?")) {
-          data = [];
-          saveData();
-        }
-      }
-
-      function importJsonPrompt() {
-        const j = prompt("Dán JSON vào đây:");
-        if (!j) return;
-        try {
-          const arr = JSON.parse(j);
-          if (Array.isArray(arr)) {
-            data = arr;
-            saveData();
-            alert(`Đã nhập ${arr.length} từ!`);
-          }
-        } catch (e) {
-          alert("Lỗi JSON");
-        }
-      }
-
-      // === SPEECH FUNCTION ===
-      function speak(text) {
-        if (!("speechSynthesis" in window)) return;
-
-        // Ngắt lời cũ nếu đang nói dở
-        window.speechSynthesis.cancel();
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-US"; // Giọng Anh-Mỹ
-        utterance.rate = 0.9; // Tốc độ hơi chậm một chút cho dễ nghe
-        window.speechSynthesis.speak(utterance);
-      }
-
-      function speakCurrentWord() {
-        if (quizQueue.length > 0 && currentCardIndex < quizQueue.length) {
-          const word = quizQueue[currentCardIndex].key;
-          speak(word);
-        }
-      }
-
-      // === LEARNING SESSION ===
-
-      function startSession() {
-        if (data.length < 4) return alert("Cần ít nhất 4 từ để bắt đầu học!");
-        quizQueue = [...data].sort(() => Math.random() - 0.5);
-        currentCardIndex = 0;
+      function init() {
+        queue = shuffle([...DATA]);
+        currentIdx = 0;
         score = 0;
-
-        const mode = document.getElementById("learnMode").value;
-        if (mode === "flashcard") {
-          flashcardView.classList.remove("hidden");
-          testView.classList.add("hidden");
-          showFlashcard();
-        } else {
-          flashcardView.classList.add("hidden");
-          testView.classList.remove("hidden");
-          showTestQuestion();
-        }
+        render();
       }
 
-      // FLASHCARD
-      function showFlashcard() {
-        if (currentCardIndex >= quizQueue.length) return alert("Hết thẻ!");
-        const item = quizQueue[currentCardIndex];
-        isFlipped = false;
-        fcFront.textContent = item.key;
-        fcBack.textContent = "???";
-        fcBack.style.opacity = "0";
-        fcProgress.textContent = `${currentCardIndex + 1}/${quizQueue.length}`;
-      }
-
-      function flipCard() {
-        const item = quizQueue[currentCardIndex];
-        isFlipped = !isFlipped;
-        if (isFlipped) {
-          fcBack.textContent = item.val;
-          fcBack.style.opacity = "1";
-          // Tự động đọc nếu bật chế độ
-          if (autoSpeakCheckbox.checked) {
-            speak(item.key);
-          }
-        } else {
-          fcBack.style.opacity = "0";
-        }
-      }
-
-      function nextCard(known) {
-        if (!known) quizQueue.push(quizQueue[currentCardIndex]);
-        currentCardIndex++;
-        if (currentCardIndex < quizQueue.length) {
-          showFlashcard();
-        } else {
-          alert("Hoàn thành bộ thẻ!");
-          flashcardView.classList.add("hidden");
-        }
-      }
-
-      // TEST MODE
-      function showTestQuestion() {
-        if (currentCardIndex >= quizQueue.length) {
-          testView.classList.add("hidden");
-          return alert(`Kết thúc! Điểm số: ${score}`);
+      function render() {
+        if (currentIdx >= queue.length) {
+          document.querySelector(".card").innerHTML = `
+                            <div style='text-align:center'>
+                              <h2>Hoàn thành!</h2>
+                              <p>Điểm số: ${score}/${queue.length}</p>
+                              <button class='nav-btn' onclick='location.reload()'>Làm lại từ đầu</button>
+                            </div>`;
+          return;
         }
 
-        const item = quizQueue[currentCardIndex];
-        document.getElementById("testQuestion").textContent = item.val; // Hiện nghĩa -> Đoán từ (khó hơn xíu)
-        // Hoặc muốn Hiện từ -> Đoán nghĩa?
-        // Logic gốc của bạn là: Show Key -> Guess Value?
-        // Để luyện nghe/nhìn từ: Show Key -> Guess Value.
-        // Code cũ mình làm: Show Key -> Guess Value.
-        // Nhưng ở Test mode, ta thường muốn check hiểu nghĩa.
-        // Để đồng bộ với yêu cầu "đọc từ", ta sẽ Show Key ở câu hỏi cho dễ.
-        document.getElementById("testQuestion").textContent = item.key;
+        const item = queue[currentIdx];
+        document.getElementById("qCount").innerText = `${currentIdx + 1}/${
+          queue.length
+        }`;
+        document.getElementById("score").innerText = score;
 
-        document.getElementById("testScore").textContent = `Điểm: ${score}`;
-        document.getElementById("testResult").textContent = "";
-        document.getElementById("btnNextTest").classList.add("hidden");
+        const qDiv = document.getElementById("qText");
+        qDiv.innerHTML = "";
 
-        // Tạo đáp án nhiễu
-        let options = [item];
-        while (options.length < 4) {
-          const rnd = data[Math.floor(Math.random() * data.length)];
-          if (!options.includes(rnd)) options.push(rnd);
+        const textNode = document.createElement("div");
+        textNode.innerText = item.q;
+        qDiv.appendChild(textNode);
+
+        if (item.img && item.img.trim() !== "") {
+          const imgNode = document.createElement("img");
+          imgNode.src = item.img;
+          imgNode.style.maxWidth = "100%"; // Giới hạn chiều rộng ảnh
+          imgNode.style.display = "block"; // Xuống dòng
+          imgNode.style.margin = "15px auto"; // Căn giữa và cách lề
+          imgNode.style.borderRadius = "8px"; // Bo tròn góc cho đẹp
+          imgNode.style.border = "1px solid #ddd"; // Viền mờ
+
+          imgNode.onerror = function () {
+            this.style.display = "none"; // Ẩn đi nếu lỗi ảnh
+            console.log("Không tìm thấy ảnh: " + item.img);
+          };
+
+          qDiv.appendChild(imgNode);
         }
-        options.sort(() => Math.random() - 0.5);
+        // ----------------------------------------
 
-        const box = document.getElementById("testOptions");
-        box.innerHTML = "";
-        options.forEach((opt) => {
+        document.getElementById("feedback").style.display = "none";
+        document.getElementById("nextBtn").style.display = "none";
+        document.getElementById("explain").innerHTML = "";
+
+        const optDiv = document.getElementById("optContainer");
+        optDiv.innerHTML = "";
+
+        item.o.forEach((opt, idx) => {
           const btn = document.createElement("button");
-          btn.textContent = opt.val; // Đáp án là Nghĩa
-          btn.onclick = () => checkAnswer(opt, item, btn);
-          box.appendChild(btn);
+          btn.innerText = opt;
+          btn.onclick = () => check(idx, item.a, btn, item);
+          optDiv.appendChild(btn);
         });
       }
-
-      function checkAnswer(selected, correct, btn) {
-        const opts = document.getElementById("testOptions").children;
-        for (let b of opts) b.disabled = true;
+      function check(selected, correct, btn, item) {
+        const btns = document.querySelectorAll("#optContainer button");
+        btns.forEach((b) => (b.disabled = true));
 
         if (selected === correct) {
-          btn.style.background = "var(--correct)";
-          btn.style.color = "#000";
-          document.getElementById("testResult").textContent = "Chính xác! 🎉";
-          document.getElementById("testResult").style.color = "var(--correct)";
+          btn.classList.add("correct");
           score++;
-
-          // Tự động đọc từ đúng
-          if (autoSpeakCheckbox.checked) {
-            speak(correct.key);
-          }
         } else {
-          btn.style.background = "var(--wrong)";
-          document.getElementById(
-            "testResult"
-          ).textContent = `Sai! Đáp án đúng là: ${correct.val}`;
-          document.getElementById("testResult").style.color = "var(--wrong)";
-          // Highlight đúng
-          for (let b of opts) {
-            if (b.textContent === correct.val) {
-              b.style.background = "var(--correct)";
-              b.style.color = "#000";
-            }
-          }
-          // Vẫn đọc từ đúng để sửa sai
-          if (autoSpeakCheckbox.checked) speak(correct.key);
+          btn.classList.add("wrong");
+
+          btns[correct].classList.add("correct");
         }
-        document.getElementById("btnNextTest").classList.remove("hidden");
+
+        document.getElementById("feedback").style.display = "block";
+        document.getElementById("nextBtn").style.display = "block";
       }
 
-      function nextTestQuestion() {
-        currentCardIndex++;
-        showTestQuestion();
+      function nextQ() {
+        currentIdx++;
+        render();
       }
 
-      // Keyboard
-      document.body.onkeyup = (e) => {
-        if (e.code === "Space" && !flashcardView.classList.contains("hidden")) {
-          flipCard();
-        }
-        if (
-          e.code === "ArrowRight" &&
-          !flashcardView.classList.contains("hidden")
-        ) {
-          nextCard(true);
-        }
-      };
-
-      function escapeHtml(text) {
-        if (!text) return "";
-        return text
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
-      }
+      init();
     </script>
   </body>
 </html>
